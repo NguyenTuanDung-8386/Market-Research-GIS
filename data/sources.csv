@@ -1,0 +1,9 @@
+layer,province_slug,source_url,license,reference_date,retrieved_at,processing_script,notes
+province,phu-tho,https://github.com/truongdinh018/GeoVN,Review before redistribution,2025-07-01,2026-12-15,scripts/prepare.py,Union of simplified communes and surrounding context
+communes,phu-tho,https://raw.githubusercontent.com/truongdinh018/GeoVN/main/data/wards.geojson,Review before redistribution,2025-07-01,2026-12-15,scripts/prepare.py,Province code 25
+codes,phu-tho,https://congbaocdn.chinhphu.vn/CongBaoCP/VanBan/2025/6/45430/57438-1-2025919-92019-2025-qd-ttg.pdf,Official register,2025-07-01,2026-12-22,data/official.json,Decision 19/2025 section 25
+population,phu-tho,https://phutho.dcs.vn/ContentDetail/OtherContentView?OtherContentId=da618fcc-7c2f-4278-bb01-426b78a0608e,Provincial portal,2025,2026-12-22,scripts/prepare.py,Five lower bounds
+roads,phu-tho,https://download.geofabrik.de/asia/vietnam.html,ODbL-1.0,2026-12-14,2026-12-15,scripts/prepare.py,OpenStreetMap contributors vietnam-261214.osm.pbf
+pois,phu-tho,https://download.geofabrik.de/asia/vietnam.html,ODbL-1.0,2026-12-14,2026-12-15,scripts/prepare.py,OpenStreetMap contributors vietnam-261214.osm.pbf
+companies,phu-tho,https://download.geofabrik.de/asia/vietnam.html,ODbL-1.0,2026-12-14,2026-12-15,scripts/prepare.py,OpenStreetMap contributors vietnam-261214.osm.pbf
+osm-review,phu-tho,https://api.openstreetmap.org/api/0.6/,ODbL-1.0,2026-12-22,2026-12-22,scripts/osm-check.py,OSM identifiers names locations and street information

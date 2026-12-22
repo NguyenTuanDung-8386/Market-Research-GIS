@@ -1,0 +1,23 @@
+{
+  "name": "market-research-gis",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && node scripts/pack.mjs",
+    "preview": "vite preview",
+    "test": "node --test",
+    "check:data": "node scripts/check-data.js",
+    "e2e": "node scripts/browser.mjs",
+    "audit:gis": "python scripts/audit.py"
+  },
+  "dependencies": {
+    "lucide": "^1.92.0",
+    "wemap-gl-js": "^0.0.4"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "prettier": "^3.10.3",
+    "vite": "^8.4.5"
+  }
+}

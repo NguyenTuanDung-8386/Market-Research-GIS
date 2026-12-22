@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Phú Thọ • Market Research</title>
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <header>
+      <button id="menu" aria-label="Lớp dữ liệu">
+        <i data-lucide="menu"></i>
+      </button>
+      <div class="brand">
+        <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+          <path fill="#48ddbf" d="M1 11 18 2l17 9-17 9z" />
+          <path
+            d="m2 18 16 8 16-8M2 25l16 8 16-8"
+            stroke="#48ddbf"
+            stroke-width="3.2"
+            stroke-linejoin="round"
+          /></svg
+        >Market Research
+      </div>
+      <span class="place"><i data-lucide="map-pin"></i>Phú Thọ</span>
+      <button id="info" aria-label="Nguồn dữ liệu">
+        <i data-lucide="info"></i><span>Nguồn dữ liệu</span>
+      </button>
+      <button id="export" aria-label="Xuất CSV">
+        <i data-lucide="download"></i><span>Xuất CSV</span>
+      </button>
+    </header>
+    <main>
+      <aside>
+        <div class="overview">
+          <div class="eyebrow">TỔNG QUAN THỊ TRƯỜNG</div>
+          <div class="heading">
+            <h1>Tỉnh Phú Thọ</h1>
+            <button id="reset" title="Xem toàn tỉnh">
+              <i data-lucide="scan"></i>
+            </button>
+          </div>
+          <div id="stats"></div>
+          <div id="density"></div>
+          <select id="compare" aria-label="So sánh địa bàn" hidden></select>
+          <div id="versus"></div>
+          <div id="filter" hidden>
+            <label
+              ><input id="only" type="checkbox" /> Chỉ hiện điểm thuộc địa bàn
+              này</label
+            >
+          </div>
+        </div>
+        <section>
+          <div class="heading">
+            <h2><i data-lucide="layers"></i>Lớp dữ liệu</h2>
+            <button id="restore">Đặt lại</button>
+          </div>
+          <div id="layers"></div>
+        </section>
+        <div class="footer">
+          <i data-lucide="mouse-pointer-click"></i>Chọn một xã, phường trên bản
+          đồ để xem số liệu chi tiết.
+        </div>
+      </aside>
+      <article>
+        <div id="map" aria-label="Bản đồ Phú Thọ"></div>
+        <div id="notice" hidden>
+          Nền cục bộ · Kiểm tra kết nối WeMap
+          <button id="retry">Tải lại</button>
+        </div>
+        <div id="symbols"></div>
+        <div class="search panel">
+          <i data-lucide="search"></i
+          ><input
+            placeholder="Tìm xã, phường, POI, doanh nghiệp…"
+            aria-label="Tìm kiếm"
+            autocomplete="off"
+          /><button id="clear" aria-label="Xóa tìm kiếm">×</button>
+          <div id="results" hidden></div>
+        </div>
+        <div class="tools panel">
+          <button id="plus" title="Phóng to"><i data-lucide="plus"></i></button
+          ><button id="minus" title="Thu nhỏ">
+            <i data-lucide="minus"></i></button
+          ><button id="home" title="Toàn tỉnh">
+            <i data-lucide="locate-fixed"></i></button
+          ><button id="full" title="Toàn màn hình">
+            <i data-lucide="maximize"></i>
+          </button>
+        </div>
+        <div class="panel legend">
+          <div class="heading">
+            <b id="unit"></b><small id="measure"></small>
+          </div>
+          <div id="scale"></div>
+          <div id="values"></div>
+        </div>
+        <div class="panel rank">
+          <button id="rankToggle">
+            <i data-lucide="chart-no-axes-column"></i><b id="rankTitle"></b
+            ><i data-lucide="chevron-down"></i>
+          </button>
+          <div id="ranking"></div>
+        </div>
+        <div id="tip" hidden></div>
+      </article>
+    </main>
+    <dialog>
+      <div class="heading">
+        <h2>Nguồn và phạm vi dữ liệu</h2>
+        <button id="close" aria-label="Đóng">×</button>
+      </div>
+      <p>
+        <b>Hành chính</b> · Phú Thọ sau hợp nhất Phú Thọ, Vĩnh Phúc và Hòa Bình.
+        Theo
+        <a
+          href="https://congbao.cdnchinhphu.vn/CongBaoCP/CongBao/2025/6/45119/56838-1-803-804.pdf#page=95"
+          target="_blank"
+          >Nghị quyết 1676/NQ-UBTVQH15</a
+        >, tỉnh có 133 xã và 15 phường từ 01/07/2025.
+      </p>
+      <p>
+        <b>Địa giới</b> · Trích ngày 15/12/2026. Đa giác và diện tích từ
+        <a href="https://github.com/truongdinh018/GeoVN" target="_blank"
+          >GeoVN</a
+        >. Viền tỉnh ghép từ 148 đa giác, chỉ dùng tham khảo.
+      </p>
+      <p>
+        <b>Dân số</b> ·
+        <a
+          href="https://phutho.dcs.vn/ContentDetail/OtherContentView?OtherContentId=da618fcc-7c2f-4278-bb01-426b78a0608e"
+          target="_blank"
+          >Cổng thông tin Đảng bộ tỉnh</a
+        >
+        công bố quy mô dân số khi sắp xếp. Đối chiếu ngày 22/12/2026. Tỉnh công
+        bố 4.022.638 người năm 2025. Cộng theo 148 đơn vị được 4.022.546 khi lấy
+        ngưỡng dưới của 5 dòng ghi “trên”. Mật độ, thứ hạng và tỷ lệ dùng giá
+        trị theo xã. DN/NM là địa điểm doanh nghiệp hoặc nhà máy.
+      </p>
+      <p>
+        <b>Đường, POI và doanh nghiệp</b> · ©
+        <a href="https://www.openstreetmap.org/copyright" target="_blank"
+          >OpenStreetMap contributors</a
+        >
+        (ODbL), trích từ
+        <a
+          href="https://download.geofabrik.de/asia/vietnam.html"
+          target="_blank"
+          >Geofabrik</a
+        >. Bản ngày 14/12/2026, trích ngày 15/12/2026. Đối chiếu OpenStreetMap
+        ngày 22/12/2026. Địa chỉ dùng tên đường khi có và tên xã chứa điểm. Chưa
+        xác minh trụ sở. Chỉ gồm các điểm có tên theo nhóm đã chọn. Tọa độ có
+        thể đại diện cho khuôn viên cơ sở. Số điểm không phản ánh tổng doanh
+        nghiệp đăng ký.
+      </p>
+      <p>
+        <b>Hiển thị</b> · WeMap GL JS.
+        <span id="baseStatus">Đang tải bản đồ nền…</span> Phóng to để xem đường
+        nhỏ, ngõ và tên đường.
+      </p>
+    </dialog>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

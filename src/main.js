@@ -1,0 +1,935 @@
+import gl from 'wemap-gl-js'
+import 'wemap-gl-js/dist/wemap-gl.css'
+import './style.css'
+import {
+  createIcons,
+  Menu,
+  MapPin,
+  Info,
+  Download,
+  Scan,
+  Layers,
+  MousePointerClick,
+  Search,
+  Plus,
+  Minus,
+  LocateFixed,
+  Maximize,
+  ChartNoAxesColumn,
+  ChevronDown,
+  Users,
+  Map,
+  Building2,
+  Route,
+  LandPlot,
+  Shapes,
+  MapPinned,
+  UsersRound,
+} from 'lucide'
+const icons = {
+  Menu,
+  MapPin,
+  Info,
+  Download,
+  Scan,
+  Layers,
+  MousePointerClick,
+  Search,
+  Plus,
+  Minus,
+  LocateFixed,
+  Maximize,
+  ChartNoAxesColumn,
+  ChevronDown,
+  Users,
+  Map,
+  Building2,
+  Route,
+  LandPlot,
+  Shapes,
+  MapPinned,
+  UsersRound,
+}
+const $ = (s) => document.querySelector(s),
+  fmt = (n) => (n == null ? '—' : n.toLocaleString('vi-VN'))
+const esc = (s) =>
+  String(s)
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+const icon = (s) => '<i data-lucide="' + s + '"></i>'
+import { layers } from './map/layers.js'
+import { readLayer, status, rate } from './data/load.js'
+import { province } from './config/province.js'
+$('#retry').onclick = () => location.reload()
+const enabled = (id) => $('#' + id).checked
+let selected = null,
+  metric = 'pop',
+  ready = false,
+  labels = [],
+  popup
+$('#layers').innerHTML = layers
+  .map(
+    ({ key: id, name, icon: ic, color }) =>
+      '<label class="row"><span class="icon" style="--c:' +
+      color +
+      '">' +
+      icon(ic) +
+      '</span><span>' +
+      name +
+      '<small id="state-' +
+      id +
+      '">Đang tải</small></span><input disabled type="checkbox" id="' +
+      id +
+      '"></label>' +
+      (id === 'pop'
+        ? '<select id="metric" aria-label="Chỉ số dân số"><option value="pop">Quy mô dân số</option><option value="density">Mật độ dân số</option></select>'
+        : ''),
+  )
+  .join('')
+function state({ key, on }, count) {
+  const input = $('#' + key)
+  input.disabled = !count
+  input.checked = !!(count && on)
+  $('#state-' + key).textContent =
+    status[key] + (count ? ' · ' + fmt(count) : '')
+}
+const data = {}
+await Promise.all(
+  layers
+    .filter((l) => l.id !== 'roads')
+    .map(async (l) => {
+      data[l.key] = await readLayer(l)
+      state(l, data[l.key]?.features.length)
+    }),
+)
+const empty = { type: 'FeatureCollection', features: [] }
+const wards = data.wards || data.pop || empty
+const region = data.province?.features[0] || empty
+const popIndex = new globalThis.Map(
+  data.pop?.features.map((f) => [f.properties.commune_id, f.properties]),
+)
+const areas = wards.features.map((f) => {
+  const p = f.properties,
+    code = p.commune_id,
+    n = popIndex.get(code)
+  const fullName = p.name || 'Địa bàn ' + code
+  return (f.properties = {
+    fullName,
+    name: fullName.split(' ').slice(1).join(' '),
+    code,
+    center: p.center || f.geometry.coordinates.flat(Infinity).slice(0, 2),
+    areaKm2: p.area_km2,
+    pop: n?.population,
+    qual: n?.qualifier || (n?.is_estimate ? 'ước tính' : ''),
+    density:
+      n && p.area_km2 ? Math.round(n.population / p.area_km2) : undefined,
+    poi: data.poi ? 0 : null,
+    biz: data.biz ? 0 : null,
+  })
+})
+const byCode = new globalThis.Map(areas.map((a) => [a.code, a]))
+const points = ['poi', 'biz'].flatMap((kind) =>
+  (data[kind]?.features || []).map((f) => {
+    const p = f.properties,
+      code = p.commune_id
+    if (byCode.has(code)) byCode.get(code)[kind]++
+    return { ...p, code, group: p.category, xy: f.geometry.coordinates, kind }
+  }),
+)
+const total = {
+  fullName: 'Tỉnh Phú Thọ',
+  pop: popIndex.size === 148 ? 4022638 : null,
+  poi: data.poi?.features.length,
+  biz: data.biz?.features.length,
+}
+function stats(a = total) {
+  $('h1').textContent = a.fullName
+  $('.eyebrow').textContent = a.code
+    ? 'CHI TIẾT ĐỊA BÀN · ' + a.code
+    : 'TỔNG QUAN THỊ TRƯỜNG'
+  $('#stats').innerHTML = [
+    [
+      'users',
+      'Dân số',
+      (!a.code ? '' : a.qual ? a.qual + ' ' : '') + fmt(a.pop),
+      '#008676',
+    ],
+    a.code
+      ? ['land-plot', 'Diện tích (km²)', fmt(a.areaKm2), '#2478d7']
+      : ['map', 'Xã, phường', data.wards ? areas.length : '—', '#2478d7'],
+    ['map-pin', 'Điểm POI', fmt(a.poi), '#df6547'],
+    ['building-2', 'Điểm DN / NM', fmt(a.biz), '#6654cd'],
+  ]
+    .map(
+      ([ic, name, v, c]) =>
+        '<div class="stat" style="--c:' +
+        c +
+        '"><span>' +
+        icon(ic) +
+        name +
+        '</span><b>' +
+        v +
+        '</b></div>',
+    )
+    .join('')
+  $('#compare').hidden = !a.code
+  if (a.code) {
+    $('#compare').innerHTML =
+      '<option value="">So sánh với địa bàn khác…</option>' +
+      areas
+        .filter((b) => b.code !== a.code)
+        .sort((x, y) => x.name.localeCompare(y.name, 'vi'))
+        .map(
+          (b) =>
+            '<option value="' + b.code + '">' + esc(b.fullName) + '</option>',
+        )
+        .join('')
+  }
+  $('#versus').textContent = ''
+  $('#density').textContent = a.code
+    ? 'Trên 10.000 dân · POI ' +
+      rate(a.poi, a.pop) +
+      ' · DN/NM ' +
+      rate(a.biz, a.pop)
+    : 'Mã tỉnh 25 · Dân số 2025 · Điểm ghi nhận từ OSM'
+  $('#filter').hidden = !a.code
+  createIcons({ icons })
+}
+$('#compare').onchange = () => {
+  const b = byCode.get($('#compare').value)
+  $('#versus').textContent = b
+    ? b.qual +
+      ' ' +
+      fmt(b.pop) +
+      ' người · ' +
+      fmt(b.poi) +
+      ' POI · ' +
+      fmt(b.biz) +
+      ' DN/NM · Trên 10.000 dân: ' +
+      rate(b.poi, b.pop) +
+      ' POI, ' +
+      rate(b.biz, b.pop) +
+      ' DN/NM'
+    : ''
+}
+stats()
+const palette = [
+  '#c8eee3',
+  '#8ddbc8',
+  '#4ec4af',
+  '#1b9f91',
+  '#087970',
+  '#055458',
+]
+function colors() {
+  const pop = metric === 'pop',
+    breaks = pop
+      ? [15000, 20000, 30000, 40000, 50000]
+      : [100, 250, 500, 1000, 2000]
+  $('#unit').textContent = pop ? 'Quy mô dân số' : 'Mật độ dân số'
+  $('#measure').textContent = pop ? 'người' : 'người/km²'
+  $('#scale').innerHTML = palette
+    .map((c) => '<div style="background:' + c + '"></div>')
+    .join('')
+  $('#values').innerHTML = breaks
+    .map((n) => '<span>' + (pop ? n / 1000 + 'k' : fmt(n)) + '</span>')
+    .join('')
+  $('#rankTitle').textContent = pop ? 'Top 5 đông dân' : 'Top 5 mật độ cao'
+  const top = areas
+    .filter((a) => a[metric] != null)
+    .sort((a, b) => b[metric] - a[metric])
+    .slice(0, 5)
+  $('#ranking').innerHTML = top
+    .map(
+      (a, i) =>
+        '<button data-code="' +
+        a.code +
+        '"><small>0' +
+        (i + 1) +
+        '</small>' +
+        a.name +
+        '<strong>' +
+        fmt(a[metric]) +
+        '</strong><div style="--w:' +
+        (100 * a[metric]) / top[0][metric] +
+        '%"></div></button>',
+    )
+    .join('')
+  return [
+    'case',
+    ['has', metric],
+    [
+      'step',
+      ['get', metric],
+      palette[0],
+      ...breaks.flatMap((v, i) => [v, palette[i + 1]]),
+    ],
+    '#b6bfc3',
+  ]
+}
+const ring = region.geometry
+  ? region.geometry.type === 'Polygon'
+    ? region.geometry.coordinates[0]
+    : region.geometry.coordinates.flatMap((poly) => poly[0])
+  : [
+      [104.7, 20.3],
+      [105.9, 21.8],
+    ]
+const bounds = ring.reduce((b, p) => b.extend(p), new gl.LngLatBounds())
+const accessToken = document.querySelector('meta[name="wemap-token"]')?.content
+const localStyle = {
+  version: 8,
+  sources: {},
+  layers: [
+    { id: 'bg', type: 'background', paint: { 'background-color': '#e6eeec' } },
+  ],
+}
+let useWeMap = Boolean(accessToken)
+if (!gl.supported()) {
+  $('#map').textContent = 'Trình duyệt cần hỗ trợ WebGL 2 để hiển thị bản đồ.'
+  throw Error('WebGL 2')
+}
+const map = new gl.Map({
+  container: 'map',
+  ...(useWeMap
+    ? { accessToken, style: 'wemap://osm-bright/style.json' }
+    : { style: localStyle }),
+  center: province.center,
+  zoom: province.zoom,
+  minZoom: 5,
+  maxZoom: 19,
+  dragRotate: false,
+  touchPitch: false,
+  attributionControl: false,
+})
+map.addControl(
+  new gl.AttributionControl({
+    compact: false,
+    customAttribution:
+      'WeMap GL JS · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a>',
+  }),
+)
+function fallbackToLocal() {
+  if (ready || !useWeMap) return
+  useWeMap = false
+  map.setStyle(localStyle, { diff: false })
+}
+const styleTimeout = useWeMap ? setTimeout(fallbackToLocal, 4500) : null
+map.on('error', (event) => {
+  if (!ready && !event.sourceId && !event.tile) fallbackToLocal()
+  else if (ready && useWeMap) $('#notice').hidden = false
+})
+map.touchZoomRotate.disableRotation()
+function fit(b, duration = 550) {
+  const w = $('article').clientWidth,
+    h = $('article').clientHeight
+  const pad =
+    w < 600
+      ? { top: 75, bottom: 108, left: 14, right: 25 }
+      : {
+          top: Math.min(70, h * 0.16),
+          bottom: Math.min(66, h * 0.15),
+          left: 40,
+          right: w > 840 ? 100 : 45,
+        }
+  map.fitBounds(b, {
+    padding: pad,
+    duration,
+    maxZoom: 15,
+    retainPadding: false,
+  })
+}
+fit(bounds, 0)
+function add(id, data, type, paint, options = {}) {
+  if (!map.getSource(id))
+    map.addSource(id, { type: 'geojson', data, tolerance: 0.25 })
+  map.addLayer({ id, source: id, type, paint, ...options })
+}
+const visible = (id, on) =>
+  map.getLayer(id) &&
+  map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none')
+const none = ['==', ['get', 'code'], '']
+map.once('style.load', () => {
+  clearTimeout(styleTimeout)
+
+  $('#baseStatus').textContent = useWeMap
+    ? 'Đã tải kiểu bản đồ WeMap OSM Bright.'
+    : 'WeMap GL JS · Nền vector cục bộ.'
+  if (!useWeMap) {
+    if (!window.localData) $('#notice').hidden = false
+    Promise.resolve(
+      window.localData?.context ||
+        fetch('./context.json').then((r) => r.json()),
+    )
+      .then((c) => {
+        map.addSource('context', { type: 'geojson', data: c })
+        map.addLayer(
+          {
+            id: 'context',
+            source: 'context',
+            type: 'line',
+            paint: { 'line-color': '#bed0cc', 'line-width': 0.75 },
+            maxzoom: 11,
+          },
+          'areas',
+        )
+      })
+      .catch(() => {})
+  }
+  add('areas', wards, 'fill', { 'fill-color': colors(), 'fill-opacity': 0.87 })
+  map.addLayer({
+    id: 'lines',
+    source: 'areas',
+    type: 'line',
+    paint: { 'line-color': 'white', 'line-width': 1.1 },
+  })
+  add('border', region, 'line', { 'line-color': '#095c5b', 'line-width': 2.3 })
+  map.addLayer({
+    id: 'hover',
+    source: 'areas',
+    type: 'fill',
+    filter: none,
+    paint: { 'fill-color': '#ffe29b', 'fill-opacity': 0.43 },
+  })
+  map.addLayer({
+    id: 'selection',
+    source: 'areas',
+    type: 'line',
+    filter: none,
+    paint: { 'line-color': '#f59b1a', 'line-width': 3.5 },
+  })
+  for (const kind of ['poi', 'biz']) {
+    const features = points.flatMap((p, i) =>
+      p.kind === kind
+        ? [
+            {
+              type: 'Feature',
+              geometry: { type: 'Point', coordinates: p.xy },
+              properties: { i, code: p.code },
+            },
+          ]
+        : [],
+    )
+    add(kind, { type: 'FeatureCollection', features }, 'circle', {
+      'circle-radius': ['interpolate', ['linear'], ['zoom'], 7, 3, 14, 7],
+      'circle-color': kind === 'poi' ? '#e65b3e' : '#6650ce',
+      'circle-stroke-color': 'white',
+      'circle-stroke-width': 1.4,
+    })
+  }
+  ready = true
+  document.body.dataset.ready = 'true'
+  map.on('idle', () => {
+    document.body.dataset.idle = 'true'
+  })
+  update()
+  const recordDraw = () => {
+    if (!map.queryRenderedFeatures({ layers: ['border'] }).length) return
+    document.body.dataset.drawn = String(Math.round(performance.now()))
+    map.off('render', recordDraw)
+  }
+  if (data.province) map.on('render', recordDraw)
+  loadRoads()
+})
+
+async function loadRoads() {
+  const layer = layers.find((l) => l.key === 'roads')
+  const data = await readLayer(layer)
+  if (!data) {
+    state(layer)
+    return
+  }
+  const count = data.features.length
+  map.on('sourcedata', (e) => {
+    if (e.sourceId === 'network' && e.isSourceLoaded && $('#roads').disabled) {
+      state(layer, count)
+      if ($('#streetView')) $('#streetView').textContent = 'Xem đường phố →'
+    }
+  })
+  for (let i = 0; i < 3; i++) {
+    const id = 'road' + i
+    if (!i) map.addSource('network', { type: 'geojson', data, tolerance: 0.4 })
+    map.addLayer(
+      {
+        id,
+        source: 'network',
+        type: 'line',
+        minzoom: [5, 9, 12][i],
+        filter: ['==', ['get', 'level'], i],
+        paint: {
+          'line-color': ['#df8922', '#dbad59', '#9a8973'][i],
+          'line-width': ['interpolate', ['linear'], ['zoom'], 7, 0.85, 15, 2.2],
+          'line-opacity': 0.86,
+        },
+      },
+      'selection',
+    )
+    visible(id, enabled('roads'))
+  }
+}
+function update() {
+  if (!ready) return
+  document.body.dataset.idle = 'false'
+  for (const [id, key] of [
+    ['border', 'province'],
+    ['lines', 'wards'],
+    ['poi', 'poi'],
+    ['biz', 'biz'],
+  ])
+    visible(id, enabled(key))
+  const pop = enabled('pop'),
+    street = enabled('roads')
+  map.setPaintProperty('areas', 'fill-color', pop ? colors() : '#86cabe')
+  map.setPaintProperty(
+    'areas',
+    'fill-opacity',
+    pop
+      ? street
+        ? ['interpolate', ['linear'], ['zoom'], 8, 0.72, 13, 0.16]
+        : 0.88
+      : 0,
+  )
+  $('.legend').hidden = $('.rank').hidden = $('#metric').hidden = !pop
+
+  for (let i = 0; i < 3; i++)
+    if (map.getLayer('road' + i)) visible('road' + i, street)
+  visible('selection', enabled('wards'))
+  visible('hover', enabled('wards'))
+  $('#symbols').innerHTML = [
+    street
+      ? '<b style="color:#ce7416">━</b> Trục chính · Nhánh từ z9 · Ngõ từ z12'
+      : '',
+    enabled('poi') ? '<b style="color:#e65b3e">●</b> POI' : '',
+    enabled('biz')
+      ? '<b style="color:#6650ce">●</b> Doanh nghiệp / nhà máy'
+      : '',
+  ]
+    .filter(Boolean)
+    .join('　')
+  renderLabels()
+}
+const cities = ['Việt Trì', 'Hòa Bình', 'Vĩnh Phúc']
+const towns = [
+  'Đoan Hùng',
+  'Cẩm Khê',
+  'Thanh Sơn',
+  'Mai Châu',
+  'Lạc Sơn',
+  'Tam Đảo',
+  'Phú Thọ',
+  'Lập Thạch',
+  'Tân Lạc',
+  'Xuân Sơn',
+  'Yên Thủy',
+]
+function renderLabels() {
+  for (const label of labels) label.remove()
+  labels = []
+  if (!enabled('wards')) return
+  const taken = []
+  if (map.getZoom() < 9.4 && innerWidth > 780) {
+    for (const [text, x, y] of [
+      ['SƠN LA', 104.62, 20.92],
+      ['HÀ NỘI', 105.78, 21.02],
+      ['TUYÊN QUANG', 105.65, 21.65],
+      ['LÀO CAI', 104.68, 21.59],
+      ['THANH HÓA', 105.02, 20.38],
+    ]) {
+      const el = document.createElement('span')
+      el.className = 'neighbor'
+      el.textContent = text
+      labels.push(new gl.Marker({ element: el }).setLngLat([x, y]).addTo(map))
+    }
+  }
+  for (const a of [...areas].sort((a, b) => b.pop - a.pop)) {
+    const city = cities.includes(a.name)
+    if (!city && !towns.includes(a.name) && map.getZoom() < 9.3) continue
+    const { x, y } = map.project(a.center)
+    if (
+      x < 0 ||
+      y < 0 ||
+      x > $('article').clientWidth ||
+      y > $('article').clientHeight ||
+      taken.some(
+        (p) =>
+          Math.abs(p.x - x) < (innerWidth < 780 ? 63 : 88) &&
+          Math.abs(p.y - y) < 24,
+      )
+    )
+      continue
+    taken.push({ x, y })
+    const el = document.createElement('span')
+    el.className = 'label' + (city ? ' city' : '')
+    el.textContent = a.name
+    labels.push(new gl.Marker({ element: el }).setLngLat(a.center).addTo(map))
+  }
+}
+map.on('moveend', renderLabels)
+function show(xy, html) {
+  popup?.remove()
+  popup = new gl.Popup({
+    offset: 12,
+    focusAfterOpen: false,
+    closeOnClick: false,
+    maxWidth: '290px',
+  })
+    .setLngLat(xy)
+    .setHTML('<div class="popup">' + html + '</div>')
+    .addTo(map)
+}
+
+function applyFilter() {
+  for (const kind of ['poi', 'biz'])
+    map.setFilter(
+      kind,
+      selected && $('#only').checked
+        ? ['==', ['get', 'code'], selected.code]
+        : null,
+    )
+}
+$('#only').onchange = applyFilter
+function select(a) {
+  selected = a
+  stats(a || total)
+  applyFilter()
+  map.setFilter('selection', a ? ['==', ['get', 'code'], a.code] : none)
+}
+function choose(a, zoom = true, xy = a.center) {
+  select(a)
+  if (zoom) {
+    const geom = wards.features.find((f) => f.properties === a).geometry
+    fit(
+      (geom.type === 'Polygon'
+        ? geom.coordinates[0]
+        : geom.coordinates.flatMap((c) => c[0])
+      ).reduce((b, p) => b.extend(p), new gl.LngLatBounds()),
+    )
+  }
+  const population =
+    a.pop == null
+      ? 'Chưa có số liệu'
+      : a.qual + ' ' + fmt(a.pop) + ' người' + (a.qual ? ' (ước tính)' : '')
+  show(
+    xy,
+    '<b>' +
+      esc(a.fullName) +
+      ' · ' +
+      esc(a.code) +
+      '</b><br>Dân số 2025 · ' +
+      population +
+      '<br>Đảng bộ tỉnh Phú Thọ<br>' +
+      fmt(a.areaKm2) +
+      ' km² · ' +
+      fmt(a.density) +
+      ' người/km²<br>' +
+      fmt(a.poi) +
+      ' POI · ' +
+      fmt(a.biz) +
+      ' điểm DN/NM<button id="streetView">Xem đường phố →</button>',
+  )
+  $('#streetView').onclick = () => {
+    if ($('#roads').disabled) {
+      $('#streetView').textContent = $('#state-roads').textContent
+      return
+    }
+    $('#roads').checked = true
+    update()
+    popup.remove()
+    map.flyTo({ center: xy, zoom: 14, duration: 700 })
+  }
+}
+function point(p, zoom) {
+  const a = byCode.get(p.code)
+  select(a)
+  if (zoom) {
+    $('#' + p.kind).checked = true
+    update()
+    map.flyTo({ center: p.xy, zoom: 15, duration: 650 })
+  }
+  const addr = p.address
+    ? (p.street_known ? 'Địa chỉ OSM · ' : 'Địa chỉ cấp xã · ') + esc(p.address)
+    : esc(a?.fullName || p.code)
+  const url =
+    'https://www.openstreetmap.org/' +
+    p.id.replace(/^n\//, 'node/').replace(/^w\//, 'way/')
+  show(
+    p.xy,
+    '<b>' +
+      esc(p.name) +
+      '</b><br>' +
+      esc(p.group) +
+      '<br>' +
+      addr +
+      '<br>Kinh độ ' +
+      p.xy[0] +
+      ' · Vĩ độ ' +
+      p.xy[1] +
+      '<br><a target="_blank" rel="noopener" href="' +
+      url +
+      '">OpenStreetMap · ' +
+      esc(p.id) +
+      '</a>',
+  )
+}
+function reset() {
+  popup?.remove()
+  if (ready) select(null)
+  fit(bounds)
+}
+function hit(e) {
+  const names = [
+    'poi',
+    'biz',
+    ...['road0', 'road1', 'road2'].filter((id) => map.getLayer(id)),
+  ]
+  if (enabled('wards') || enabled('pop')) names.push('areas')
+  names.push('border')
+  return map.queryRenderedFeatures(e.point, { layers: names })
+}
+map.on('click', (e) => {
+  if (!ready) return
+  unhover()
+  $('aside').classList.remove('open')
+  const hits = hit(e)
+  const indices = [
+    ...new Set(hits.map((f) => f.properties.i).filter(Number.isInteger)),
+  ]
+  if (indices.length > 1) {
+    show(
+      e.lngLat,
+      indices
+        .map(
+          (i) =>
+            '<button data-point="' +
+            i +
+            '">' +
+            esc(points[i].name) +
+            '</button>',
+        )
+        .join(''),
+    )
+    document
+      .querySelectorAll('[data-point]')
+      .forEach((b) => (b.onclick = () => point(points[b.dataset.point], false)))
+    return
+  }
+  if (indices.length) return point(points[indices[0]], false)
+  const road = hits.find((f) => f.layer.id.startsWith('road'))
+  if (road)
+    return show(
+      e.lngLat,
+      '<b>' +
+        esc(road.properties.name || 'Chưa có tên') +
+        '</b><br>' +
+        esc(road.properties.road_type),
+    )
+  if (hits.some((f) => f.layer.id === 'border'))
+    return show(e.lngLat, '<b>Tỉnh Phú Thọ · 25</b>')
+  const area = byCode.get(hits[0]?.properties.code)
+  if (area) choose(area, false, e.lngLat)
+  else popup?.remove()
+})
+const tip = $('#tip')
+let hovered = ''
+function unhover() {
+  tip.hidden = true
+  hovered = ''
+  if (ready) map.setFilter('hover', none)
+}
+map.on('mousemove', (e) => {
+  if (!ready) return
+  const f = hit(e)[0]
+  map.getCanvas().style.cursor = f ? 'pointer' : ''
+  if (!f) {
+    unhover()
+    return
+  }
+  const road = f.layer.id.startsWith('road')
+
+  const a = f.layer.id === 'areas' ? byCode.get(f.properties.code) : null
+  if (hovered !== a?.code) {
+    hovered = a?.code
+    map.setFilter('hover', a ? ['==', ['get', 'code'], a.code] : none)
+  }
+  tip.innerHTML = a
+    ? '<b>' +
+      a.fullName +
+      '</b><br>' +
+      (a[metric] == null ? 'Chưa có số liệu' : a.qual + ' ' + fmt(a[metric])) +
+      (metric === 'pop' ? ' người' : ' người/km²')
+    : road
+      ? esc(f.properties.name || 'Chưa có tên') +
+        ' · ' +
+        esc(f.properties.road_type)
+      : esc(points[f.properties.i]?.name || 'Phú Thọ · 25')
+  tip.hidden = false
+  tip.style.left =
+    Math.max(
+      0,
+      Math.min(e.point.x + 15, $('article').clientWidth - tip.offsetWidth - 5),
+    ) + 'px'
+  tip.style.top = Math.max(0, e.point.y - tip.offsetHeight - 10) + 'px'
+})
+map.on('mouseout', unhover)
+map.on('movestart', unhover)
+$('#layers').onchange = () => {
+  popup?.remove()
+  unhover()
+  metric = $('#metric').value
+  update()
+}
+$('#restore').onclick = () => {
+  $('#only').checked = false
+  for (const { key, on } of layers)
+    $('#' + key).checked = !!on && !$('#' + key).disabled
+  metric = $('#metric').value = 'pop'
+  update()
+  reset()
+}
+$('#home').onclick = $('#reset').onclick = reset
+$('#plus').onclick = () => map.zoomIn()
+$('#minus').onclick = () => map.zoomOut()
+$('#full').onclick = () =>
+  document.fullscreenElement
+    ? document.exitFullscreen()
+    : document.documentElement.requestFullscreen()
+$('#menu').onclick = () => $('aside').classList.toggle('open')
+$('#info').onclick = () => $('dialog').showModal()
+$('#close').onclick = () => $('dialog').close()
+$('#rankToggle').onclick = () => {
+  if (innerWidth <= 930) $('.rank').classList.toggle('expanded')
+  else $('#ranking').hidden = !$('#ranking').hidden
+  $('#rankToggle svg:last-child').style.transform = $('#ranking').offsetHeight
+    ? ''
+    : 'rotate(180deg)'
+}
+$('#ranking').onclick = (e) => {
+  const b = e.target.closest('button')
+  if (b && ready) {
+    choose(byCode.get(b.dataset.code))
+    $('.rank').classList.remove('expanded')
+  }
+}
+const input = $('.search input'),
+  results = $('#results')
+const norm = (s) =>
+  s
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replaceAll('đ', 'd')
+function clear() {
+  input.value = ''
+  results.hidden = true
+}
+$('#clear').onclick = clear
+input.oninput = () => {
+  const q = norm(input.value.trim())
+  results.hidden = !q
+  results.replaceChildren()
+  const matches = [...areas, ...points]
+    .filter((p) => norm(p.fullName || p.name).includes(q) || p.code === q)
+    .sort((a, b) => Number(norm(b.name) === q) - Number(norm(a.name) === q))
+  for (const p of matches.slice(0, 30)) {
+    const b = document.createElement('button')
+    b.textContent =
+      p.fullName || p.name + ' · ' + (byCode.get(p.code)?.name || p.code)
+    b.onclick = () => {
+      if (ready) {
+        p.xy ? point(p, true) : choose(p)
+        clear()
+        $('aside').classList.remove('open')
+      }
+    }
+    results.append(b)
+  }
+  if (!matches.length) results.textContent = 'Không tìm thấy kết quả'
+}
+input.onfocus = input.oninput
+input.onkeydown = (e) => {
+  if (e.key === 'Enter') {
+    e.preventDefault()
+    results.querySelector('button')?.click()
+  }
+  if (e.key === 'Escape') clear()
+}
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.search')) results.hidden = true
+})
+$('#export').onclick = () => {
+  const rows = [
+    [
+      'Mã',
+      'Xã/phường',
+      'Dân số',
+      'Ghi chú',
+      'km²',
+      'Người/km²',
+      'POI',
+      'Doanh nghiệp',
+      'Điểm',
+      'Loại',
+      'Vĩ độ',
+      'Kinh độ',
+      'OSM',
+      'Địa chỉ',
+    ],
+  ]
+  for (const a of selected ? [selected] : areas) {
+    rows.push([
+      a.code,
+      a.fullName,
+      a.pop,
+      a.qual,
+      a.areaKm2,
+      a.density,
+      a.poi,
+      a.biz,
+      '',
+      '',
+      '',
+      '',
+      '',
+      '',
+    ])
+    for (const p of points.filter((p) => p.code === a.code))
+      rows.push([
+        a.code,
+        a.fullName,
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        p.name,
+        p.group,
+        p.xy[1],
+        p.xy[0],
+        p.id,
+        p.address || a.fullName,
+      ])
+  }
+  const data = rows
+    .map((r) =>
+      r
+        .map(
+          (v) =>
+            '"' +
+            String(v ?? '')
+              .replace(/^[=+@-]/, "'$&")
+              .replaceAll('"', '""') +
+            '"',
+        )
+        .join(','),
+    )
+    .join('\r\n')
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(
+    new Blob(['\ufeff' + data], { type: 'text/csv;charset=utf-8' }),
+  )
+  a.download = 'PhuTho-' + (selected?.code || 'toan-tinh') + '.csv'
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000)
+}
