@@ -1,6 +1,8 @@
 import gl from 'wemap-gl-js'
 import 'wemap-gl-js/dist/wemap-gl.css'
 import './style.css'
+import './ui/category-filter.css'
+import './ui/suggest-panel.css'
 import {
   createIcons,
   Menu,
@@ -59,10 +61,23 @@ const esc = (s) =>
     .replaceAll('>', '&gt;')
 const icon = (s) => '<i data-lucide="' + s + '"></i>'
 import { layers } from './map/layers.js'
-import { readLayer, status, rate } from './data/load.js'
+import { provinceTotal, readLayer, status, rate } from './data/load.js'
 import { province } from './config/province.js'
+import {
+  companyDetails,
+  industryOf,
+  precisionLabel,
+  statusLabel,
+} from './data/company.js'
+import { countByGroup, visiblePoints } from './data/filter.js'
+import { sourceLink } from './data/source.js'
+import { addClusterLayer, openCluster } from './map/cluster.js'
+import { addPointLayer, setPoints } from './map/points.js'
+import { createCategoryFilter } from './ui/category-filter.js'
+import { createSuggestPanel } from './ui/suggest-panel.js'
 $('#retry').onclick = () => location.reload()
 const enabled = (id) => $('#' + id).checked
+const kinds = ['poi', 'biz']
 let selected = null,
   metric = 'pop',
   ready = false,
@@ -84,7 +99,9 @@ $('#layers').innerHTML = layers
       '"></label>' +
       (id === 'pop'
         ? '<select id="metric" aria-label="Chỉ số dân số"><option value="pop">Quy mô dân số</option><option value="density">Mật độ dân số</option></select>'
-        : ''),
+        : kinds.includes(id)
+          ? '<div id="groups-' + id + '"></div>'
+          : ''),
   )
   .join('')
 function state({ key, on }, count) {
@@ -122,6 +139,7 @@ const areas = wards.features.map((f) => {
     areaKm2: p.area_km2,
     pop: n?.population,
     qual: n?.qualifier || (n?.is_estimate ? 'ước tính' : ''),
+    source: n?.source || 'Đảng bộ tỉnh Phú Thọ',
     density:
       n && p.area_km2 ? Math.round(n.population / p.area_km2) : undefined,
     poi: data.poi ? 0 : null,
@@ -129,7 +147,7 @@ const areas = wards.features.map((f) => {
   })
 })
 const byCode = new globalThis.Map(areas.map((a) => [a.code, a]))
-const points = ['poi', 'biz'].flatMap((kind) =>
+const points = kinds.flatMap((kind) =>
   (data[kind]?.features || []).map((f) => {
     const p = f.properties,
       code = p.commune_id
@@ -137,12 +155,44 @@ const points = ['poi', 'biz'].flatMap((kind) =>
     return { ...p, code, group: p.category, xy: f.geometry.coordinates, kind }
   }),
 )
+// Các lớp bản đồ và danh sách chọn tra ngược điểm theo vị trí này.
+points.forEach((p, i) => (p.i = i))
+// PoI lọc theo nhóm, công ty lọc theo ngành.
+const groupOf = { poi: (p) => p.group, biz: industryOf }
+const filters = Object.fromEntries(
+  kinds.map((kind) => {
+    const root = $('#groups-' + kind)
+    const filter = createCategoryFilter({
+      root,
+      title: kind === 'poi' ? 'Nhóm tiện ích' : 'Ngành công ty',
+      onChange() {
+        popup?.remove()
+        applyFilter()
+      },
+    })
+    const counts = countByGroup(points, { kind, by: groupOf[kind] })
+    filter.render(counts)
+    filter.setDisabled(true)
+    // Chỉ có một nhóm thì không có gì để lọc.
+    root.hidden = counts.length < 2
+    return [kind, filter]
+  }),
+)
+const scope = () => (selected && $('#only').checked ? selected.code : '')
+const shownPoints = (kind) =>
+  visiblePoints(points, {
+    kind,
+    code: scope(),
+    hidden: filters[kind].hidden,
+    by: groupOf[kind],
+  })
 const total = {
   fullName: 'Tỉnh Phú Thọ',
-  pop: popIndex.size === 148 ? 4022638 : null,
+  pop: provinceTotal(data.pop?.features),
   poi: data.poi?.features.length,
   biz: data.biz?.features.length,
 }
+$('#bizTotal').textContent = fmt(total.biz)
 function stats(a = total) {
   $('h1').textContent = a.fullName
   $('.eyebrow').textContent = a.code
@@ -188,7 +238,7 @@ function stats(a = total) {
   }
   $('#versus').textContent = ''
   $('#density').textContent = a.code
-    ? 'Trên 10.000 dân · POI ' +
+    ? 'Điểm ghi nhận trên 10.000 dân · POI ' +
       rate(a.poi, a.pop) +
       ' · DN/NM ' +
       rate(a.biz, a.pop)
@@ -213,6 +263,13 @@ $('#compare').onchange = () => {
       ' DN/NM'
     : ''
 }
+// Tạo trước stats() để createIcons vẽ luôn biểu tượng của bảng này.
+const suggestPanel = createSuggestPanel({
+  root: $('#suggest'),
+  areas,
+  points,
+  onPick: (code) => ready && choose(byCode.get(code)),
+})
 stats()
 const palette = [
   '#c8eee3',
@@ -302,6 +359,8 @@ const map = new gl.Map({
   dragRotate: false,
   touchPitch: false,
   attributionControl: false,
+  // Bỏ hiệu ứng mờ dần để điểm hiện ngay khi bật lớp hoặc đổi bộ lọc.
+  fadeDuration: 0,
 })
 map.addControl(
   new gl.AttributionControl({
@@ -399,29 +458,32 @@ map.once('style.load', () => {
     filter: none,
     paint: { 'line-color': '#f59b1a', 'line-width': 3.5 },
   })
-  for (const kind of ['poi', 'biz']) {
-    const features = points.flatMap((p, i) =>
-      p.kind === kind
-        ? [
-            {
-              type: 'Feature',
-              geometry: { type: 'Point', coordinates: p.xy },
-              properties: { i, code: p.code },
-            },
-          ]
-        : [],
-    )
-    add(kind, { type: 'FeatureCollection', features }, 'circle', {
-      'circle-radius': ['interpolate', ['linear'], ['zoom'], 7, 3, 14, 7],
-      'circle-color': kind === 'poi' ? '#e65b3e' : '#6650ce',
-      'circle-stroke-color': 'white',
-      'circle-stroke-width': 1.4,
-    })
-  }
+  addPointLayer(map, {
+    kind: 'poi',
+    shape: 'circle',
+    color: '#e65b3e',
+    points: shownPoints('poi'),
+  })
+  addPointLayer(map, {
+    kind: 'biz',
+    shape: 'square',
+    color: '#6650ce',
+    points: shownPoints('biz'),
+    cluster: { clusterRadius: 45, clusterMaxZoom: 14 },
+  })
+  addClusterLayer(map, { kind: 'biz', color: '#6650ce' })
   ready = true
   document.body.dataset.ready = 'true'
   map.on('idle', () => {
     document.body.dataset.idle = 'true'
+    // Vị trí cụm chỉ biết sau khi vẽ xong. Chỉ xếp lại nhãn khi cụm đã đổi.
+    const key = clusterSpots()
+      .map(({ x, y }) => Math.round(x) + ',' + Math.round(y))
+      .sort()
+      .join(';')
+    if (key === spotKey) return
+    spotKey = key
+    renderLabels()
   })
   update()
   const recordDraw = () => {
@@ -469,6 +531,7 @@ async function loadRoads() {
   }
 }
 function update() {
+  for (const kind of kinds) filters[kind].setDisabled(!enabled(kind))
   if (!ready) return
   document.body.dataset.idle = 'false'
   for (const [id, key] of [
@@ -476,6 +539,7 @@ function update() {
     ['lines', 'wards'],
     ['poi', 'poi'],
     ['biz', 'biz'],
+    ['biz-cluster', 'biz'],
   ])
     visible(id, enabled(key))
   const pop = enabled('pop'),
@@ -502,7 +566,7 @@ function update() {
       : '',
     enabled('poi') ? '<b style="color:#e65b3e">●</b> POI' : '',
     enabled('biz')
-      ? '<b style="color:#6650ce">●</b> Doanh nghiệp / nhà máy'
+      ? '<b style="color:#6650ce">■</b> Doanh nghiệp / nhà máy, số là cụm gần nhau'
       : '',
   ]
     .filter(Boolean)
@@ -523,11 +587,19 @@ const towns = [
   'Xuân Sơn',
   'Yên Thủy',
 ]
+const clusterSpots = () =>
+  ready && enabled('biz')
+    ? map
+        .queryRenderedFeatures({ layers: ['biz-cluster'] })
+        .map((f) => map.project(f.geometry.coordinates))
+    : []
+let spotKey = ''
 function renderLabels() {
   for (const label of labels) label.remove()
   labels = []
   if (!enabled('wards')) return
-  const taken = []
+  // Nhãn đè lên cụm công ty thì không đọc được số, nên bỏ nhãn đó.
+  const taken = clusterSpots()
   if (map.getZoom() < 9.4 && innerWidth > 780) {
     for (const [text, x, y] of [
       ['SƠN LA', 104.62, 20.92],
@@ -580,13 +652,13 @@ function show(xy, html) {
 }
 
 function applyFilter() {
-  for (const kind of ['poi', 'biz'])
-    map.setFilter(
-      kind,
-      selected && $('#only').checked
-        ? ['==', ['get', 'code'], selected.code]
-        : null,
+  document.body.dataset.idle = 'false'
+  for (const kind of kinds) {
+    filters[kind].render(
+      countByGroup(points, { kind, code: scope(), by: groupOf[kind] }),
     )
+    if (ready) setPoints(map, kind, shownPoints(kind))
+  }
 }
 $('#only').onchange = applyFilter
 function select(a) {
@@ -618,7 +690,9 @@ function choose(a, zoom = true, xy = a.center) {
       esc(a.code) +
       '</b><br>Dân số 2025 · ' +
       population +
-      '<br>Đảng bộ tỉnh Phú Thọ<br>' +
+      '<br>Nguồn: ' +
+      esc(a.source) +
+      '<br>' +
       fmt(a.areaKm2) +
       ' km² · ' +
       fmt(a.density) +
@@ -641,6 +715,8 @@ function choose(a, zoom = true, xy = a.center) {
 }
 function point(p, zoom) {
   const a = byCode.get(p.code)
+  // Điểm tìm được có thể thuộc nhóm đang ẩn.
+  filters[p.kind].show(groupOf[p.kind](p))
   select(a)
   if (zoom) {
     $('#' + p.kind).checked = true
@@ -648,11 +724,13 @@ function point(p, zoom) {
     map.flyTo({ center: p.xy, zoom: 15, duration: 650 })
   }
   const addr = p.address
-    ? (p.street_known ? 'Địa chỉ OSM · ' : 'Địa chỉ cấp xã · ') + esc(p.address)
+    ? (p.id.startsWith('m/')
+        ? 'Địa chỉ · '
+        : p.street_known
+          ? 'Địa chỉ OSM · '
+          : 'Địa chỉ cấp xã · ') + esc(p.address)
     : esc(a?.fullName || p.code)
-  const url =
-    'https://www.openstreetmap.org/' +
-    p.id.replace(/^n\//, 'node/').replace(/^w\//, 'way/')
+  const { href, label } = sourceLink(p)
   show(
     p.xy,
     '<b>' +
@@ -665,11 +743,17 @@ function point(p, zoom) {
       p.xy[0] +
       ' · Vĩ độ ' +
       p.xy[1] +
-      '<br><a target="_blank" rel="noopener" href="' +
-      url +
-      '">OpenStreetMap · ' +
-      esc(p.id) +
-      '</a>',
+      companyDetails(p)
+        .map((line) => '<br>' + esc(line))
+        .join('') +
+      '<br>' +
+      (href
+        ? '<a target="_blank" rel="noopener" href="' +
+          esc(href).replaceAll('"', '&quot;') +
+          '">' +
+          esc(label) +
+          '</a>'
+        : esc(label)),
   )
 }
 function reset() {
@@ -677,8 +761,31 @@ function reset() {
   if (ready) select(null)
   fit(bounds)
 }
+// Hiện danh sách để chọn khi nhiều điểm nằm chồng nhau.
+function chooseFrom(xy, indices, total = indices.length) {
+  show(
+    xy,
+    (total > indices.length
+      ? '<small>Hiện ' + indices.length + '/' + fmt(total) + ' điểm</small>'
+      : '') +
+      indices
+        .map(
+          (i) =>
+            '<button data-point="' +
+            i +
+            '">' +
+            esc(points[i].name) +
+            '</button>',
+        )
+        .join(''),
+  )
+  document
+    .querySelectorAll('[data-point]')
+    .forEach((b) => (b.onclick = () => point(points[b.dataset.point], false)))
+}
 function hit(e) {
   const names = [
+    'biz-cluster',
     'poi',
     'biz',
     ...['road0', 'road1', 'road2'].filter((id) => map.getLayer(id)),
@@ -692,28 +799,18 @@ map.on('click', (e) => {
   unhover()
   $('aside').classList.remove('open')
   const hits = hit(e)
+  if (hits[0]?.layer.id === 'biz-cluster') {
+    popup?.remove()
+    return openCluster(map, hits[0], {
+      onZoom: (center, zoom) => map.easeTo({ center, zoom, duration: 500 }),
+      onList: (indices, total, center) => chooseFrom(center, indices, total),
+    })
+  }
   const indices = [
     ...new Set(hits.map((f) => f.properties.i).filter(Number.isInteger)),
   ]
-  if (indices.length > 1) {
-    show(
-      e.lngLat,
-      indices
-        .map(
-          (i) =>
-            '<button data-point="' +
-            i +
-            '">' +
-            esc(points[i].name) +
-            '</button>',
-        )
-        .join(''),
-    )
-    document
-      .querySelectorAll('[data-point]')
-      .forEach((b) => (b.onclick = () => point(points[b.dataset.point], false)))
-    return
-  }
+  if (indices.length > 1)
+    return chooseFrom(e.lngLat, indices.slice(0, 100), indices.length)
   if (indices.length) return point(points[indices[0]], false)
   const road = hits.find((f) => f.layer.id.startsWith('road'))
   if (road)
@@ -746,7 +843,7 @@ map.on('mousemove', (e) => {
     return
   }
   const road = f.layer.id.startsWith('road')
-
+  const cluster = f.properties.point_count
   const a = f.layer.id === 'areas' ? byCode.get(f.properties.code) : null
   if (hovered !== a?.code) {
     hovered = a?.code
@@ -762,7 +859,9 @@ map.on('mousemove', (e) => {
       ? esc(f.properties.name || 'Chưa có tên') +
         ' · ' +
         esc(f.properties.road_type)
-      : esc(points[f.properties.i]?.name || 'Phú Thọ · 25')
+      : cluster
+        ? fmt(cluster) + ' công ty, bấm để xem'
+        : esc(points[f.properties.i]?.name || 'Phú Thọ · 25')
   tip.hidden = false
   tip.style.left =
     Math.max(
@@ -773,7 +872,9 @@ map.on('mousemove', (e) => {
 })
 map.on('mouseout', unhover)
 map.on('movestart', unhover)
-$('#layers').onchange = () => {
+$('#layers').onchange = (e) => {
+  // Danh sách nhóm tự gọi applyFilter.
+  if (e.target.closest('.category-filter')) return
   popup?.remove()
   unhover()
   metric = $('#metric').value
@@ -784,6 +885,8 @@ $('#restore').onclick = () => {
   for (const { key, on } of layers)
     $('#' + key).checked = !!on && !$('#' + key).disabled
   metric = $('#metric').value = 'pop'
+  suggestPanel.reset()
+  for (const kind of kinds) filters[kind].reset()
   update()
   reset()
 }
@@ -872,8 +975,14 @@ $('#export').onclick = () => {
       'Loại',
       'Vĩ độ',
       'Kinh độ',
-      'OSM',
+      'Mã điểm',
       'Địa chỉ',
+      'Ngành',
+      'Mức chính xác',
+      'Tình trạng',
+      'Địa chỉ cũ',
+      'Nguồn',
+      'Ngày lấy',
     ],
   ]
   for (const a of selected ? [selected] : areas) {
@@ -886,12 +995,7 @@ $('#export').onclick = () => {
       a.density,
       a.poi,
       a.biz,
-      '',
-      '',
-      '',
-      '',
-      '',
-      '',
+      ...Array(12).fill(''),
     ])
     for (const p of points.filter((p) => p.code === a.code))
       rows.push([
@@ -909,6 +1013,12 @@ $('#export').onclick = () => {
         p.xy[0],
         p.id,
         p.address || a.fullName,
+        p.kind === 'biz' ? industryOf(p) : '',
+        precisionLabel(p),
+        statusLabel(p),
+        p.old_address,
+        sourceLink(p).href,
+        p.retrieved_at,
       ])
   }
   const data = rows

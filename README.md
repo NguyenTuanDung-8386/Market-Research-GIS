@@ -12,9 +12,19 @@ Mở `PhuTho.html` bằng Chrome hoặc Edge có WebGL 2. Tệp này do lệnh b
 
 1. Mở **Nguồn dữ liệu** để xem kỳ thống kê và trạng thái nền. Thử bật tắt đường bao tỉnh, ranh xã và dân số. Chuyển từ số dân sang mật độ để xem bảng xếp hạng thay đổi.
 2. Tìm `viet tri`, nhấn Enter. Kiểm tra phường Việt Trì, mã 07900. Chọn phường Nông Trang trong ô so sánh. Số điểm trên 10.000 dân dùng số điểm quan sát được và dân số năm 2025.
-3. Nhấn **Xem đường phố**, bật **Điểm tiện ích** và **Doanh nghiệp**. Chọn một điểm hoặc một đoạn đường. Trên điện thoại, mở menu góc trái để điều khiển lớp và xem thống kê.
+3. Nhấn **Xem đường phố**, bật **Điểm tiện ích** (hình tròn) và **Doanh nghiệp** (hình vuông). Chọn một điểm hoặc một đoạn đường. Mở **Nhóm tiện ích** để chỉ hiện một nhóm, ví dụ Trường học. Khi thu nhỏ, các công ty gần nhau gộp thành một ô có số, bấm vào để phóng tới. Trên điện thoại, mở menu góc trái để điều khiển lớp và xem thống kê.
 4. Tìm `Honda Vietnam` để xem địa chỉ, tọa độ và liên kết OSM. Tích ô lọc địa bàn để ẩn các điểm ở ngoài xã/phường đang chọn.
 5. **Xuất CSV** tải dữ liệu địa bàn đang chọn. Nút **Toàn tỉnh** trả về toàn bộ địa bàn và giữ lớp đang bật. **Đặt lại** khôi phục cấu hình ban đầu. Khi mở CSV trong Excel, nhập cột mã xã dưới dạng văn bản để giữ số 0 đầu.
+
+### Gợi ý địa điểm
+
+1. Mở mục **Gợi ý địa điểm** ở cuối bảng bên trái, giữ ngành Trạm xăng. Danh sách hiện 10 xã có điểm cao nhất và trọng số đang dùng (dân số 40, ít đối thủ 35, hỗ trợ 25).
+2. Bấm xã đứng đầu. Bản đồ phóng tới xã, phần lý do nêu dân số, đối thủ và tiện ích hỗ trợ.
+3. Kéo **Ít đối thủ** và **Hỗ trợ** về 0. Danh sách xếp lại theo số dân.
+4. Bấm dòng **xã thiếu dữ liệu** để giải thích vì sao các xã đó không được coi là ít đối thủ.
+5. Chọn ngành Nhà thuốc để xem thông báo thiếu dữ liệu, rồi bấm **Đặt lại**.
+
+Khi trình bày cần nói rõ: danh sách chỉ gợi ý nơi nên khảo sát. Nhiều xã đông dân chưa ghi nhận trạm xăng nào, nhiều khả năng do OpenStreetMap còn thiếu.
 
 ## Phát triển và kiểm thử
 
@@ -29,12 +39,13 @@ Bản web đọc VITE_WEMAP_TOKEN trong .env.local theo mẫu .env.example. Vite
 
 ```sh
 npm test
+python -m unittest discover tests/python
 npm run check:data -- --strict
 npm run build
 npm run preview
 ```
 
-Sau khi build, dùng `npm run e2e` với Chrome và Edge đã cài, hoặc `npm run e2e -- chrome`. Lệnh `node scripts/timing.mjs` đo năm lượt mở trang. Xem [quy trình dữ liệu](data/README.md) để tái tạo và kiểm tra không gian.
+Sau khi build, dùng `npm run e2e` với Chrome và Edge đã cài, hoặc `npm run e2e -- chrome`. Lệnh `node scripts/timing.mjs` đo năm lượt mở trang. Các lệnh này chạy trình duyệt ẩn nên chỉ kiểm tra nền cục bộ, vì WeMap từ chối trình duyệt ẩn. Để kiểm tra nền WeMap, chạy `npm run check:wemap` trên máy có `.env.local`. Lệnh này mở cửa sổ Chrome năm lượt và báo lỗi nếu có lượt nào không dùng được nền WeMap. Xem [quy trình dữ liệu](data/README.md) để tái tạo và kiểm tra không gian.
 
 ## Phạm vi sử dụng
 

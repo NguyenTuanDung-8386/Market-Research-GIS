@@ -9,3 +9,9 @@ data/processed/*
 *.log
 PhuTho.html
 PhuTho-Source.zip
+.venv/
+docs/process/current-module.md
+__pycache__/
+data/import/*
+!data/import/template.csv
+!data/import/osm-review-needed.csv

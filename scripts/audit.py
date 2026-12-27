@@ -1,13 +1,19 @@
-"""Independent spatial checks, approximate lengths on a local equirectangular projection."""
+"""Independent spatial checks, approximate lengths on a local equirectangular projection.
+
+Usage: python scripts/audit.py [data folder, default public/data/phu-tho]. docs/coverage.csv is written only for the default folder.
+"""
 from pathlib import Path
 from collections import Counter
-import json,csv
+import json,csv,sys
 import shapely as sh
 from shapely.geometry import shape
 import numpy as np
+import points_lib as lib
 
+default=Path('public/data/phu-tho')
+folder=Path(sys.argv[1]) if len(sys.argv)>1 else default
 def features(key):
-    return json.loads(Path('public/data/phu-tho/'+key+'.geojson').read_text('utf8'))['features']
+    return json.loads((folder/(key+'.geojson')).read_text('utf8'))['features']
 
 codes=json.loads(Path('data/official.json').read_text('utf8'))
 area=features('province')
@@ -41,8 +47,18 @@ for f in features('population'):
     assert p['year']==2025 and p['is_estimate']==bool(p['qualifier'])
     pop[c]=p
 assert pop.keys()==geo.keys()
-print('Population sum:',sum(p['population'] for p in pop.values()),'lower bounds:',sum(p['is_estimate'] for p in pop.values()))
+corrections=json.loads(Path('data/population-corrections.json').read_text('utf8'))
+assert {c:(p['population'],p['source']) for c,p in pop.items() if 'source' in p}=={c:(v['population'],v['source']) for c,v in corrections.items()}
+# The portal publishes 4,022,638 for the whole province, so exact commune figures must add up to it.
+total=sum(p['population'] for p in pop.values())
+estimates=[c for c,p in pop.items() if p['is_estimate']]
+assert total==4022638 and not estimates, (total,estimates)
+print('Population sum:',total,'corrected:',len(corrections),'estimates:',len(estimates))
 osm=json.loads(Path('data/osm-review.json').read_text('utf8'))
+# New OSM points carry their own source geometry. A record in osm-review.json takes precedence.
+for p in lib.read_osm_points():
+    osm.setdefault(p['id'],{'name':p['name'],**({'shape':p['shape']} if 'shape' in p else {'xy':p['xy']})})
+manual={p['id']:p for p in json.loads(Path('data/imported.json').read_text('utf8'))}
 counts=[]
 seen=set()
 for k in ['pois','companies']:
@@ -53,6 +69,13 @@ for k in ['pois','companies']:
         c=p['commune_id']
         assert pt.is_valid and province.contains(pt) and geo[c].contains(pt)
         assert p['id'] not in seen and p['name'].strip()
+        seen.add(p['id'])
+        count[c]+=1
+        if p['id'][0]=='m':
+            record=manual[p['id']]
+            lib.check_manual(record,p)
+            assert sh.Point(record['xy']).equals(pt), p['id']
+            continue
         record=osm[p['id']]
         assert p['name'] in record['name']
         if 'xy' in record:
@@ -61,15 +84,16 @@ for k in ['pois','companies']:
             path=record['shape']
             target=sh.Polygon(path) if path[0]==path[-1] else sh.LineString(path)
         assert target.distance(pt)<=1e-6, p['id']
-        seen.add(p['id'])
-        count[c]+=1
     counts.append(count)
     print(k,sum(count.values()),'in',len(count),'communes')
-with open('docs/coverage.csv','w',encoding='utf-8-sig',newline='') as dest:
-    w=csv.writer(dest)
-    w.writerow(['commune_id','name','population','qualifier','pois','companies'])
-    for c,name in codes.items():
-        w.writerow([c,name,pop[c]['population'],pop[c]['qualifier'],*[n[c] for n in counts]])
+assert manual.keys()=={k for k in seen if k[0]=='m'}, 'Imported points are missing from the layers, run prepare.py'
+print('Manual points:',len(manual),'OSM points:',len(seen)-len(manual))
+if folder.resolve()==default.resolve():
+    with open('docs/coverage.csv','w',encoding='utf-8-sig',newline='') as dest:
+        w=csv.writer(dest)
+        w.writerow(['commune_id','name','population','qualifier','pois','companies'])
+        for c,name in codes.items():
+            w.writerow([c,name,pop[c]['population'],pop[c]['qualifier'],*[n[c] for n in counts]])
 print('Combined coverage',len(counts[0]+counts[1]))
 roads=features('roads')
 assert len({f['properties']['id'] for f in roads})==len(roads)

@@ -29,6 +29,12 @@ export async function readLayer(layer) {
     status[key] = 'Lỗi tải hoặc dữ liệu'
   }
 }
+// Cộng dân số các xã. Trả null khi chưa đủ 148 xã, để không hiện một tổng bị hụt.
+export function provinceTotal(features = []) {
+  const codes = new Set(features.map((f) => f.properties.commune_id))
+  if (features.length !== 148 || codes.size !== 148) return null
+  return features.reduce((sum, f) => sum + f.properties.population, 0)
+}
 export function rate(n, pop) {
   return Number.isInteger(n) && pop > 0
     ? ((n * 10000) / pop).toLocaleString('vi-VN', {

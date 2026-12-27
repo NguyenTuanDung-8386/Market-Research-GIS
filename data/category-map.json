@@ -1,0 +1,34 @@
+{
+  "groups": {
+    "poi": ["Trường học", "Trạm xăng", "Du lịch", "Bệnh viện", "Cao đẳng", "Bán lẻ", "Chợ", "Đại học", "Phòng khám", "Nhà thuốc", "Ngân hàng", "Ăn uống", "Lưu trú", "Mầm non", "Bưu điện"],
+    "cong_ty": ["Doanh nghiệp", "Nhà máy"]
+  },
+  "osm": {
+    "amenity=school": "Trường học",
+    "amenity=fuel": "Trạm xăng",
+    "amenity=hospital": "Bệnh viện",
+    "amenity=college": "Cao đẳng",
+    "amenity=marketplace": "Chợ",
+    "amenity=university": "Đại học",
+    "amenity=clinic": "Phòng khám",
+    "amenity=pharmacy": "Nhà thuốc",
+    "amenity=bank": "Ngân hàng",
+    "amenity=restaurant": "Ăn uống",
+    "amenity=cafe": "Ăn uống",
+    "amenity=fast_food": "Ăn uống",
+    "amenity=kindergarten": "Mầm non",
+    "amenity=post_office": "Bưu điện",
+    "tourism=attraction": "Du lịch",
+    "tourism=museum": "Du lịch",
+    "tourism=hotel": "Lưu trú",
+    "tourism=guest_house": "Lưu trú",
+    "tourism=hostel": "Lưu trú",
+    "tourism=motel": "Lưu trú",
+    "shop=supermarket": "Bán lẻ",
+    "shop=convenience": "Bán lẻ",
+    "shop=mall": "Bán lẻ"
+  },
+  "regroup": {
+    "Du lịch": ["tourism=hotel", "tourism=guest_house", "tourism=hostel", "tourism=motel"]
+  }
+}

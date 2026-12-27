@@ -1,3 +1,28 @@
+import { webUrl } from './source.js'
+
+const pointId = /^([nw]\/\d+|m\/[a-z0-9-]+)$/
+const precisions = ['diem', 'so_nha', 'tuyen_duong', 'khu_cong_nghiep']
+const statuses = ['hoat_dong', 'chua_xac_minh']
+const isText = (s) => typeof s === 'string' && s.trim() !== ''
+
+// Dựng lại ngày để loại ngày không có thật như 2026-02-30
+function isDate(s) {
+  if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false
+  const date = new Date(s + 'T00:00:00Z')
+  return !Number.isNaN(+date) && date.toISOString().startsWith(s)
+}
+// Điểm nhập tay (mã m/) phải có nguồn, ngày, mức chính xác và tình trạng
+const hasOrigin = (p) =>
+  webUrl(p.source_url) !== null &&
+  isDate(p.retrieved_at) &&
+  precisions.includes(p.precision) &&
+  statuses.includes(p.status)
+const hasValidIndustry = (p) =>
+  (p.industry == null || isText(p.industry)) &&
+  (p.industry_other == null ||
+    (Array.isArray(p.industry_other) &&
+      p.industry_other.every((s) => typeof s === 'string')))
+
 export function validate(data, layer) {
   if (data?.type !== 'FeatureCollection' || !Array.isArray(data.features))
     throw new Error('Cần FeatureCollection')
@@ -50,7 +75,9 @@ export function validate(data, layer) {
       (!(p.area_km2 > 0) || !Array.isArray(p.center) || p.province_id !== '25')
     )
       fail()
-    if (g.type === 'Point' && (!/^[nw]\/\d+$/.test(id) || !p.category)) fail()
+    if (g.type === 'Point' && (!pointId.test(id) || !p.category)) fail()
+    if (g.type === 'Point' && id.startsWith('m/') && !hasOrigin(p)) fail()
+    if (g.type === 'Point' && !hasValidIndustry(p)) fail()
     if (layer.id === 'companies' && (!p.address || !p.coordinate_source)) fail()
     if (layer.id === 'roads' && (!p.road_type || ![0, 1, 2].includes(p.level)))
       fail()

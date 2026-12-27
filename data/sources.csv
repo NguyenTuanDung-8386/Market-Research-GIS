@@ -2,8 +2,10 @@ layer,province_slug,source_url,license,reference_date,retrieved_at,processing_sc
 province,phu-tho,https://github.com/truongdinh018/GeoVN,Review before redistribution,2025-07-01,2026-12-15,scripts/prepare.py,Union of simplified communes and surrounding context
 communes,phu-tho,https://raw.githubusercontent.com/truongdinh018/GeoVN/main/data/wards.geojson,Review before redistribution,2025-07-01,2026-12-15,scripts/prepare.py,Province code 25
 codes,phu-tho,https://congbaocdn.chinhphu.vn/CongBaoCP/VanBan/2025/6/45430/57438-1-2025919-92019-2025-qd-ttg.pdf,Official register,2025-07-01,2026-12-22,data/official.json,Decision 19/2025 section 25
-population,phu-tho,https://phutho.dcs.vn/ContentDetail/OtherContentView?OtherContentId=da618fcc-7c2f-4278-bb01-426b78a0608e,Provincial portal,2025,2026-12-22,scripts/prepare.py,Five lower bounds
+population,phu-tho,https://phutho.dcs.vn/ContentDetail/OtherContentView?OtherContentId=da618fcc-7c2f-4278-bb01-426b78a0608e,Provincial portal,2025,2026-12-22,scripts/prepare.py,Five communes given only as lower bounds are replaced from population-corrections
+population-corrections,phu-tho,https://vnexpress.net/148-xa-phuong-cua-tinh-phu-tho-sau-sap-nhap-4907163.html,Review before redistribution,2025-06-28,2026-12-27,scripts/prepare.py,News table without a stated origin. Five communes 08494 08500 08515 08521 08527
 roads,phu-tho,https://download.geofabrik.de/asia/vietnam.html,ODbL-1.0,2026-12-14,2026-12-15,scripts/prepare.py,OpenStreetMap contributors vietnam-261214.osm.pbf
 pois,phu-tho,https://download.geofabrik.de/asia/vietnam.html,ODbL-1.0,2026-12-14,2026-12-15,scripts/prepare.py,OpenStreetMap contributors vietnam-261214.osm.pbf
 companies,phu-tho,https://download.geofabrik.de/asia/vietnam.html,ODbL-1.0,2026-12-14,2026-12-15,scripts/prepare.py,OpenStreetMap contributors vietnam-261214.osm.pbf
 osm-review,phu-tho,https://api.openstreetmap.org/api/0.6/,ODbL-1.0,2026-12-22,2026-12-22,scripts/osm-check.py,OSM identifiers names locations and street information
+osm-points,phu-tho,https://overpass-api.de/api/interpreter,ODbL-1.0,2026-12-27,2026-12-27,scripts/osm_fetch.py,OpenStreetMap contributors. 144 POIs and 10 companies added after the snapshot

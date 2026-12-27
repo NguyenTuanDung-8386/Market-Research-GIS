@@ -19,14 +19,44 @@ try {
     const rows = []
     const codes = JSON.parse(fs.readFileSync('data/official.json', 'utf8'))
     for (const [name, ids] of [
-      ['companies', [0, 4, 7, 8, 10, 16, 18, 22, 25, 32]],
-      ['pois', [75, 100, 175, 200, 250, 325, 350, 375, 400, 425]],
+      [
+        'companies',
+        [
+          'n/4836407130',
+          'n/5683533922',
+          'n/8718369529',
+          'n/9829569743',
+          'n/12573878832',
+          'n/13466202799',
+          'w/210752755',
+          'w/775569609',
+          'w/1192970871',
+          'w/1528015941',
+        ],
+      ],
+      [
+        'pois',
+        [
+          'n/6493346481',
+          'n/11058022620',
+          'w/588527149',
+          'w/1034719618',
+          'w/1091824457',
+          'w/1220485460',
+          'w/1230331661',
+          'w/1296567135',
+          'w/1343758712',
+          'w/1476857698',
+        ],
+      ],
     ]) {
       const features = JSON.parse(
         fs.readFileSync('public/data/phu-tho/' + name + '.geojson', 'utf8'),
       ).features
-      for (const i of ids) {
-        const { properties: x, geometry: g } = features[i]
+      for (const id of ids) {
+        const { properties: x, geometry: g } = features.find(
+          (f) => f.properties.id === id,
+        )
         await p.fill('.search input', x.name)
         const ward = codes[x.commune_id].split(' ').slice(1).join(' ')
         await p

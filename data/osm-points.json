@@ -1,0 +1,3351 @@
+{
+ "source": "https://overpass-api.de/api/interpreter",
+ "license": "ODbL-1.0",
+ "osm_base": "2026-12-27T16:28:21Z",
+ "retrieved_at": "2026-12-27",
+ "points": [
+  {
+   "id": "n/446043806",
+   "name": "bđ Cao Phong",
+   "group": "Bưu điện",
+   "code": "05089",
+   "xy": [
+    105.323772,
+    20.71867
+   ],
+   "tags": {
+    "amenity": "post_office"
+   }
+  },
+  {
+   "id": "n/2898359723",
+   "name": "Cafe V2",
+   "group": "Ăn uống",
+   "code": "08740",
+   "xy": [
+    105.705598,
+    21.237742
+   ],
+   "tags": {
+    "amenity": "cafe"
+   }
+  },
+  {
+   "id": "n/3294681550",
+   "name": "Homestay 01 SoNha28",
+   "group": "Lưu trú",
+   "code": "05200",
+   "xy": [
+    105.074004,
+    20.654191
+   ],
+   "tags": {
+    "tourism": "guest_house"
+   }
+  },
+  {
+   "id": "n/3294706339",
+   "name": "Hoa Binh Nha Nghi",
+   "group": "Lưu trú",
+   "code": "04795",
+   "xy": [
+    105.334167,
+    20.816707
+   ],
+   "tags": {
+    "tourism": "guest_house"
+   }
+  },
+  {
+   "id": "n/3294706340",
+   "name": "Binh Minh Nga Nghi",
+   "group": "Lưu trú",
+   "code": "04795",
+   "xy": [
+    105.335519,
+    20.816675
+   ],
+   "tags": {
+    "addr:street": "Cù Chính Lan",
+    "tourism": "guest_house"
+   }
+  },
+  {
+   "id": "n/4045268970",
+   "name": "Coffee Like",
+   "group": "Ăn uống",
+   "code": "08716",
+   "xy": [
+    105.600793,
+    21.310913
+   ],
+   "tags": {
+    "addr:housenumber": "34",
+    "addr:street": "Nguyễn Chí Thanh",
+    "amenity": "cafe"
+   }
+  },
+  {
+   "id": "n/4106963089",
+   "name": "Khanh Village - Cuc Phuong Homestay",
+   "group": "Lưu trú",
+   "code": "05347",
+   "xy": [
+    105.519601,
+    20.386726
+   ],
+   "tags": {
+    "tourism": "hostel"
+   }
+  },
+  {
+   "id": "n/4188521494",
+   "name": "eco house",
+   "group": "Lưu trú",
+   "code": "05200",
+   "xy": [
+    105.073835,
+    20.653951
+   ],
+   "tags": {
+    "tourism": "hostel"
+   }
+  },
+  {
+   "id": "n/4210454309",
+   "name": "Quán Sông Hàn",
+   "group": "Ăn uống",
+   "code": "07909",
+   "xy": [
+    105.399021,
+    21.311646
+   ],
+   "tags": {
+    "addr:housenumber": "03",
+    "addr:street": "Tiên Sơn",
+    "amenity": "restaurant"
+   }
+  },
+  {
+   "id": "n/4533697405",
+   "name": "HESED",
+   "group": "Ăn uống",
+   "code": "08716",
+   "xy": [
+    105.600912,
+    21.322387
+   ],
+   "tags": {
+    "amenity": "restaurant"
+   }
+  },
+  {
+   "id": "n/4739890083",
+   "name": "Nhà hàng Thêm Kế",
+   "group": "Ăn uống",
+   "code": "05191",
+   "xy": [
+    105.242474,
+    20.621243
+   ],
+   "tags": {
+    "amenity": "restaurant"
+   }
+  },
+  {
+   "id": "n/4782934228",
+   "name": "Quy Anh Homestay",
+   "group": "Lưu trú",
+   "code": "05245",
+   "xy": [
+    105.011158,
+    20.607919
+   ],
+   "tags": {
+    "tourism": "guest_house"
+   }
+  },
+  {
+   "id": "n/4807597923",
+   "name": "Huê Ngoc Homestay",
+   "group": "Lưu trú",
+   "code": "05200",
+   "xy": [
+    105.073986,
+    20.658261
+   ],
+   "tags": {
+    "tourism": "guest_house"
+   }
+  },
+  {
+   "id": "n/4851273722",
+   "name": "Nhà hàng Ẩm thực Việt Pháp Vịt Cổ Xanh",
+   "group": "Ăn uống",
+   "code": "04960",
+   "xy": [
+    105.553684,
+    20.854063
+   ],
+   "tags": {
+    "addr:street": "Giếng Xạ Hamlet - Cư Yên Commune",
+    "amenity": "restaurant"
+   }
+  },
+  {
+   "id": "n/4880254121",
+   "name": "Hoàng Lộc",
+   "group": "Lưu trú",
+   "code": "08053",
+   "xy": [
+    105.00937,
+    21.552635
+   ],
+   "tags": {
+    "addr:street": "Quốc Lộ 32C",
+    "tourism": "motel"
+   }
+  },
+  {
+   "id": "n/5043010221",
+   "name": "Hiển Thiễn (hiển vy)",
+   "group": "Ăn uống",
+   "code": "08707",
+   "xy": [
+    105.610638,
+    21.279269
+   ],
+   "tags": {
+    "amenity": "restaurant"
+   }
+  },
+  {
+   "id": "n/5300319721",
+   "name": "Mầm non Ngọc Hoa",
+   "group": "Mầm non",
+   "code": "07900",
+   "xy": [
+    105.392899,
+    21.329046
+   ],
+   "tags": {
+    "addr:street": "chu văn an",
+    "amenity": "kindergarten"
+   }
+  },
+  {
+   "id": "n/5304214121",
+   "name": "Bưu điện thành phố Việt Trì",
+   "group": "Bưu điện",
+   "code": "07900",
+   "xy": [
+    105.420434,
+    21.318012
+   ],
+   "tags": {
+    "amenity": "post_office"
+   }
+  },
+  {
+   "id": "n/5349208222",
+   "name": "nhà hàng cơm phố 2",
+   "group": "Ăn uống",
+   "code": "08716",
+   "xy": [
+    105.60315,
+    21.322087
+   ],
+   "tags": {
+    "amenity": "restaurant"
+   }
+  },
+  {
+   "id": "n/5382852121",
+   "name": "La Vida Homestay and Bungalows",
+   "group": "Lưu trú",
+   "code": "05200",
+   "xy": [
+    105.074576,
+    20.676263
+   ],
+   "tags": {
+    "tourism": "guest_house"
+   }
+  },
+  {
+   "id": "n/5385183322",
+   "name": "Nhà Háng Hăi Dăng",
+   "group": "Ăn uống",
+   "code": "05200",
+   "xy": [
+    105.081096,
+    20.65662
+   ],
+   "tags": {
+    "amenity": "restaurant"
+   }
+  },
+  {
+   "id": "n/5397533721",
+   "name": "Dau Dau",
+   "group": "Ăn uống",
+   "code": "08230",
+   "xy": [
+    105.33555,
+    21.37728
+   ],
+   "tags": {
+    "addr:street": "Khu 4 Phu Ninh",
+    "amenity": "cafe"
+   }
+  },
+  {
+   "id": "n/5430702825",
+   "name": "Zostay Homestay",
+   "group": "Lưu trú",
+   "code": "05251",
+   "xy": [
+    105.071957,
+    20.651133
+   ],
+   "tags": {
+    "tourism": "guest_house"
+   }
+  },
+  {
+   "id": "n/5502395121",
+   "name": "Minh Tho Homestay",
+   "group": "Lưu trú",
+   "code": "05245",
+   "xy": [
+    105.006674,
+    20.612572
+   ],
+   "tags": {
+    "addr:street": "Mai Hich",
+    "tourism": "guest_house"
+   }
+  },
+  {
+   "id": "n/5529890722",
+   "name": "Phó phù gia",
+   "group": "Ăn uống",
+   "code": "07900",
+   "xy": [
+    105.389797,
+    21.32899
+   ],
+   "tags": {
+    "amenity": "restaurant"
+   }
+  },
+  {
+   "id": "n/5532524921",
+   "name": "ini",
+   "group": "Ăn uống",
+   "code": "05353",
+   "xy": [
+    105.574277,
+    20.406898
+   ],
+   "tags": {
+    "amenity": "restaurant"
+   }
+  },
+  {
+   "id": "n/5544758723",
+   "name": "Hai Anh",
+   "group": "Lưu trú",
+   "code": "04990",
+   "xy": [
+    105.514051,
+    20.753876
+   ],
+   "tags": {
+    "tourism": "guest_house"
+   }
+  },
+  {
+   "id": "n/5599655121",
+   "name": "Co's House Homestay",
+   "group": "Lưu trú",
+   "code": "05251",
+   "xy": [
+    105.071677,
+    20.651893
+   ],
+   "tags": {
+    "addr:housenumber": "27",
+    "addr:street": "bản lác 1",
+    "tourism": "guest_house"
+   }
+  },
+  {
+   "id": "n/5603665123",
+   "name": "Thọ phúc homestay",
+   "group": "Lưu trú",
+   "code": "05251",
+   "xy": [
+    105.071614,
+    20.651966
+   ],
+   "tags": {
+    "addr:housenumber": "27b",
+    "addr:street": "bản lác 1",
+    "tourism": "hostel"
+   }
+  },
+  {
+   "id": "n/5624759849",
+   "name": "caffe bus19",
+   "group": "Ăn uống",
+   "code": "07900",
+   "xy": [
+    105.390933,
+    21.334064
+   ],
+   "tags": {
+    "amenity": "cafe"
+   }
+  },
+  {
+   "id": "n/5648652487",
+   "name": "nhà hàng Quán Ngon",
+   "group": "Ăn uống",
+   "code": "04795",
+   "xy": [
+    105.339528,
+    20.827947
+   ],
+   "tags": {
+    "amenity": "restaurant"
+   }
+  },
+  {
+   "id": "n/5648653645",
+   "name": "nhà hàng Lạc Thịnh",
+   "group": "Ăn uống",
+   "code": "04795",
+   "xy": [
+    105.340511,
+    20.830412
+   ],
+   "tags": {
+    "amenity": "restaurant"
+   }
+  },
+  {
+   "id": "n/5648739523",
+   "name": "Nhà hàng Hà Linh",
+   "group": "Ăn uống",
+   "code": "04795",
+   "xy": [
+    105.345838,
+    20.829912
+   ],
+   "tags": {
+    "amenity": "restaurant"
+   }
+  },
+  {
+   "id": "n/5648749655",
+   "name": "Lẩu nhà hàng Hòa Bình",
+   "group": "Ăn uống",
+   "code": "04795",
+   "xy": [
+    105.349441,
+    20.835505
+   ],
+   "tags": {
+    "amenity": "restaurant"
+   }
+  },
+  {
+   "id": "n/5648749657",
+   "name": "Thất tình Quán",
+   "group": "Ăn uống",
+   "code": "04795",
+   "xy": [
+    105.346372,
+    20.833758
+   ],
+   "tags": {
+    "amenity": "restaurant"
+   }
+  },
+  {
+   "id": "n/5662949821",
+   "name": "Trường Mần non Thái Hòa",
+   "group": "Mầm non",
+   "code": "08788",
+   "xy": [
+    105.52287,
+    21.451831
+   ],
+   "tags": {
+    "amenity": "kindergarten"
+   }
+  },
+  {
+   "id": "n/5725298822",
+   "name": "Vietnam Backpacker Hostel",
+   "group": "Lưu trú",
+   "code": "05200",
+   "xy": [
+    105.073715,
+    20.658455
+   ],
+   "tags": {
+    "tourism": "hostel"
+   }
+  },
+  {
+   "id": "n/5733343422",
+   "name": "Cafe Chien Tam",
+   "group": "Ăn uống",
+   "code": "05200",
+   "xy": [
+    105.083031,
+    20.661124
+   ],
+   "tags": {
+    "amenity": "cafe"
+   }
+  },
+  {
+   "id": "n/6078682286",
+   "name": "Lim's House",
+   "group": "Lưu trú",
+   "code": "05251",
+   "xy": [
+    105.077692,
+    20.646963
+   ],
+   "tags": {
+    "addr:street": "Số 9, ngõ 1, tổ 3, xóm mỏ",
+    "tourism": "guest_house"
+   }
+  },
+  {
+   "id": "n/6178647523",
+   "name": "Thang Chien Tam",
+   "group": "Lưu trú",
+   "code": "05200",
+   "xy": [
+    105.063204,
+    20.662104
+   ],
+   "tags": {
+    "tourism": "guest_house"
+   }
+  },
+  {
+   "id": "n/6178684745",
+   "name": "Ha Thin",
+   "group": "Lưu trú",
+   "code": "05200",
+   "xy": [
+    105.066247,
+    20.661689
+   ],
+   "tags": {
+    "tourism": "guest_house"
+   }
+  },
+  {
+   "id": "n/6246034985",
+   "name": "Coffe Lôp",
+   "group": "Ăn uống",
+   "code": "05251",
+   "xy": [
+    105.07229,
+    20.650677
+   ],
+   "tags": {
+    "amenity": "restaurant"
+   }
+  },
+  {
+   "id": "n/6352681285",
+   "name": "Nhà hàng Quán Tiên",
+   "group": "Ăn uống",
+   "code": "08707",
+   "xy": [
+    105.560524,
+    21.297138
+   ],
+   "tags": {
+    "amenity": "restaurant"
+   }
+  },
+  {
+   "id": "n/6494360128",
+   "name": "Lu‘s Homestay",
+   "group": "Lưu trú",
+   "code": "05251",
+   "xy": [
+    105.071426,
+    20.653468
+   ],
+   "tags": {
+    "tourism": "guest_house"
+   }
+  },
+  {
+   "id": "n/6494361807",
+   "name": "Mai Chau Home 32",
+   "group": "Lưu trú",
+   "code": "05251",
+   "xy": [
+    105.071549,
+    20.653732
+   ],
+   "tags": {
+    "tourism": "guest_house"
+   }
+  },
+  {
+   "id": "n/6494383540",
+   "name": "Mac Thanh Homestay 268",
+   "group": "Lưu trú",
+   "code": "05251",
+   "xy": [
+    105.070382,
+    20.652047
+   ],
+   "tags": {
+    "tourism": "guest_house"
+   }
+  },
+  {
+   "id": "n/6494402076",
+   "name": "A Khoan Homestay",
+   "group": "Lưu trú",
+   "code": "05200",
+   "xy": [
+    105.066668,
+    20.651754
+   ],
+   "tags": {
+    "tourism": "guest_house"
+   }
+  },
+  {
+   "id": "n/6494402079",
+   "name": "Mai Chau Backpacker House",
+   "group": "Lưu trú",
+   "code": "05200",
+   "xy": [
+    105.067017,
+    20.653895
+   ],
+   "tags": {
+    "tourism": "guest_house"
+   }
+  },
+  {
+   "id": "n/6496592373",
+   "name": "I tea+",
+   "group": "Ăn uống",
+   "code": "05200",
+   "xy": [
+    105.084562,
+    20.666542
+   ],
+   "tags": {
+    "amenity": "cafe"
+   }
+  },
+  {
+   "id": "n/6497320026",
+   "name": "Quán Minh Vien",
+   "group": "Ăn uống",
+   "code": "04924",
+   "xy": [
+    105.473157,
+    20.905456
+   ],
+   "tags": {
+    "amenity": "cafe"
+   }
+  },
+  {
+   "id": "n/6497320027",
+   "name": "Bàn Trang Quán Cafe",
+   "group": "Ăn uống",
+   "code": "04924",
+   "xy": [
+    105.473303,
+    20.905406
+   ],
+   "tags": {
+    "amenity": "cafe"
+   }
+  },
+  {
+   "id": "n/6497334367",
+   "name": "Lâm Són Quán Cafe",
+   "group": "Ăn uống",
+   "code": "04924",
+   "xy": [
+    105.473423,
+    20.905351
+   ],
+   "tags": {
+    "amenity": "cafe"
+   }
+  },
+  {
+   "id": "n/6534831985",
+   "name": "mac tam dao",
+   "group": "Lưu trú",
+   "code": "08911",
+   "xy": [
+    105.649429,
+    21.455788
+   ],
+   "tags": {
+    "tourism": "guest_house"
+   }
+  },
+  {
+   "id": "n/6794746186",
+   "name": "Phuôc Tám",
+   "group": "Lưu trú",
+   "code": "05353",
+   "xy": [
+    105.62049,
+    20.393607
+   ],
+   "tags": {
+    "tourism": "guest_house"
+   }
+  },
+  {
+   "id": "n/6910948285",
+   "name": "Café Vuon Hong",
+   "group": "Ăn uống",
+   "code": "04795",
+   "xy": [
+    105.346519,
+    20.871647
+   ],
+   "tags": {
+    "amenity": "cafe"
+   }
+  },
+  {
+   "id": "n/6936975688",
+   "name": "Anh",
+   "group": "Ăn uống",
+   "code": "08236",
+   "xy": [
+    105.291606,
+    21.524327
+   ],
+   "tags": {
+    "amenity": "cafe"
+   }
+  },
+  {
+   "id": "n/6938678885",
+   "name": "Bấu Pizza",
+   "group": "Ăn uống",
+   "code": "07900",
+   "xy": [
+    105.394349,
+    21.33183
+   ],
+   "tags": {
+    "amenity": "restaurant"
+   }
+  },
+  {
+   "id": "n/7055897073",
+   "name": "Cà phê Cố Thổ",
+   "group": "Ăn uống",
+   "code": "04924",
+   "xy": [
+    105.573627,
+    20.919836
+   ],
+   "tags": {
+    "amenity": "cafe"
+   }
+  },
+  {
+   "id": "n/7178614810",
+   "name": "Cafe Hoàng Qui - Rạp ngoài trời Vĩnh Yên",
+   "group": "Ăn uống",
+   "code": "08707",
+   "xy": [
+    105.593006,
+    21.311018
+   ],
+   "tags": {
+    "addr:street": "Hà Huy Tập",
+    "amenity": "cafe"
+   }
+  },
+  {
+   "id": "n/7242296687",
+   "name": "Meadow Mai Chau Homestay",
+   "group": "Lưu trú",
+   "code": "05200",
+   "xy": [
+    105.068286,
+    20.661458
+   ],
+   "tags": {
+    "tourism": "hostel"
+   }
+  },
+  {
+   "id": "n/7775063209",
+   "name": "Nhà Hàng Phố núi",
+   "group": "Ăn uống",
+   "code": "08911",
+   "xy": [
+    105.645668,
+    21.457824
+   ],
+   "tags": {
+    "addr:street": "Khu1",
+    "amenity": "restaurant"
+   }
+  },
+  {
+   "id": "n/7777202187",
+   "name": "Út Hân",
+   "group": "Ăn uống",
+   "code": "08911",
+   "xy": [
+    105.638111,
+    21.451886
+   ],
+   "tags": {
+    "amenity": "cafe"
+   }
+  },
+  {
+   "id": "n/8509323927",
+   "name": "Nhà hàng Huyền Đông",
+   "group": "Ăn uống",
+   "code": "08443",
+   "xy": [
+    105.252021,
+    21.367366
+   ],
+   "tags": {
+    "amenity": "restaurant"
+   }
+  },
+  {
+   "id": "n/8521085711",
+   "name": "Nhà Máy Chè Văn Võ Miếu",
+   "group": "Nhà máy",
+   "code": "08611",
+   "xy": [
+    105.115816,
+    21.111556
+   ],
+   "tags": {}
+  },
+  {
+   "id": "n/8703573872",
+   "name": "Bảo Anh - Bánh Tráng Thịt Heo",
+   "group": "Ăn uống",
+   "code": "04795",
+   "xy": [
+    105.352162,
+    20.821604
+   ],
+   "tags": {
+    "addr:housenumber": "215",
+    "addr:street": "Trần Hưng Đạo",
+    "amenity": "restaurant"
+   }
+  },
+  {
+   "id": "n/10023518295",
+   "name": "Rock Cafe Tam Đảo",
+   "group": "Ăn uống",
+   "code": "08911",
+   "xy": [
+    105.644113,
+    21.456105
+   ],
+   "tags": {
+    "amenity": "cafe"
+   }
+  },
+  {
+   "id": "n/10023518298",
+   "name": "Nhà hàng Tuấn Hương Tam Đảo",
+   "group": "Ăn uống",
+   "code": "08911",
+   "xy": [
+    105.645533,
+    21.454663
+   ],
+   "tags": {
+    "amenity": "restaurant"
+   }
+  },
+  {
+   "id": "n/10183444561",
+   "name": "Bưu điện huyện Lâm Thao",
+   "group": "Bưu điện",
+   "code": "08494",
+   "xy": [
+    105.286349,
+    21.318894
+   ],
+   "tags": {
+    "amenity": "post_office"
+   }
+  },
+  {
+   "id": "n/10183444574",
+   "name": "Smile",
+   "group": "Ăn uống",
+   "code": "08521",
+   "xy": [
+    105.290362,
+    21.314851
+   ],
+   "tags": {
+    "amenity": "cafe"
+   }
+  },
+  {
+   "id": "n/10268909309",
+   "name": "Lake View Homestay",
+   "group": "Lưu trú",
+   "code": "04891",
+   "xy": [
+    105.114955,
+    20.804374
+   ],
+   "tags": {
+    "tourism": "guest_house"
+   }
+  },
+  {
+   "id": "n/10268909310",
+   "name": "Thanh Trung Homestay",
+   "group": "Lưu trú",
+   "code": "04876",
+   "xy": [
+    105.159849,
+    20.818904
+   ],
+   "tags": {
+    "tourism": "guest_house"
+   }
+  },
+  {
+   "id": "n/10816040451",
+   "name": "Hoa ban homestay",
+   "group": "Lưu trú",
+   "code": "04960",
+   "xy": [
+    105.534383,
+    20.838051
+   ],
+   "tags": {
+    "tourism": "guest_house"
+   }
+  },
+  {
+   "id": "n/11394057669",
+   "name": "Quán Thịt Chó Nguyễn Du",
+   "group": "Ăn uống",
+   "code": "07894",
+   "xy": [
+    105.386304,
+    21.333269
+   ],
+   "tags": {
+    "amenity": "restaurant"
+   }
+  },
+  {
+   "id": "n/11402484428",
+   "name": "Quán Mái Lá",
+   "group": "Ăn uống",
+   "code": "05200",
+   "xy": [
+    105.071257,
+    20.659622
+   ],
+   "tags": {
+    "amenity": "restaurant"
+   }
+  },
+  {
+   "id": "n/11402590002",
+   "name": "Nha Tan - Mai Chau Homestay & Tours",
+   "group": "Lưu trú",
+   "code": "05200",
+   "xy": [
+    105.072426,
+    20.660208
+   ],
+   "tags": {
+    "tourism": "hostel"
+   }
+  },
+  {
+   "id": "n/11905603269",
+   "name": "Homestay Truong Huy",
+   "group": "Lưu trú",
+   "code": "05200",
+   "xy": [
+    105.064414,
+    20.661666
+   ],
+   "tags": {
+    "tourism": "guest_house"
+   }
+  },
+  {
+   "id": "n/11958016759",
+   "name": "Quán bia Thuý Bình",
+   "group": "Ăn uống",
+   "code": "05245",
+   "xy": [
+    105.025362,
+    20.611073
+   ],
+   "tags": {
+    "amenity": "restaurant"
+   }
+  },
+  {
+   "id": "n/11974784240",
+   "name": "TẬP THỂ NGHỆ THUẬT LƯỜI BIẾNG",
+   "group": "Ăn uống",
+   "code": "08740",
+   "xy": [
+    105.712166,
+    21.235121
+   ],
+   "tags": {
+    "addr:housenumber": "6PM6+XQX",
+    "addr:street": "Đường Nguyễn Lương Bằng",
+    "amenity": "cafe"
+   }
+  },
+  {
+   "id": "n/12023064093",
+   "name": "King Cổng Trời",
+   "group": "Ăn uống",
+   "code": "08911",
+   "xy": [
+    105.640511,
+    21.455562
+   ],
+   "tags": {
+    "amenity": "cafe"
+   }
+  },
+  {
+   "id": "n/12199322912",
+   "name": "Nhà máy thủy điện Hoà Bình",
+   "group": "Nhà máy",
+   "code": "04795",
+   "xy": [
+    105.323085,
+    20.812075
+   ],
+   "tags": {
+    "power": "plant"
+   }
+  },
+  {
+   "id": "n/12345010621",
+   "name": "Hieu Huong",
+   "group": "Lưu trú",
+   "code": "05251",
+   "xy": [
+    105.071606,
+    20.65176
+   ],
+   "tags": {
+    "addr:housenumber": "91",
+    "tourism": "guest_house"
+   }
+  },
+  {
+   "id": "n/12345014252",
+   "name": "Quynh Bao Homestay",
+   "group": "Lưu trú",
+   "code": "05251",
+   "xy": [
+    105.071452,
+    20.652435
+   ],
+   "tags": {
+    "tourism": "guest_house"
+   }
+  },
+  {
+   "id": "n/12345029905",
+   "name": "Ha Cong Thai",
+   "group": "Lưu trú",
+   "code": "05251",
+   "xy": [
+    105.071481,
+    20.652047
+   ],
+   "tags": {
+    "addr:housenumber": "39",
+    "tourism": "guest_house"
+   }
+  },
+  {
+   "id": "n/12345052005",
+   "name": "Hung Mech 19",
+   "group": "Lưu trú",
+   "code": "05251",
+   "xy": [
+    105.071829,
+    20.651736
+   ],
+   "tags": {
+    "tourism": "guest_house"
+   }
+  },
+  {
+   "id": "n/12345053090",
+   "name": "Nha Nghi So 1 Homestay",
+   "group": "Lưu trú",
+   "code": "05251",
+   "xy": [
+    105.071853,
+    20.651271
+   ],
+   "tags": {
+    "tourism": "guest_house"
+   }
+  },
+  {
+   "id": "n/12345053874",
+   "name": "Mai Chau Green Ecohouse",
+   "group": "Lưu trú",
+   "code": "05251",
+   "xy": [
+    105.071617,
+    20.651833
+   ],
+   "tags": {
+    "tourism": "guest_house"
+   }
+  },
+  {
+   "id": "n/12345060659",
+   "name": "Vinh Hieu Homestay 222",
+   "group": "Lưu trú",
+   "code": "05251",
+   "xy": [
+    105.071573,
+    20.651934
+   ],
+   "tags": {
+    "addr:housenumber": "222",
+    "tourism": "guest_house"
+   }
+  },
+  {
+   "id": "n/12345065043",
+   "name": "Phuc Ou 36",
+   "group": "Lưu trú",
+   "code": "05251",
+   "xy": [
+    105.071537,
+    20.652322
+   ],
+   "tags": {
+    "addr:housenumber": "36",
+    "tourism": "guest_house"
+   }
+  },
+  {
+   "id": "n/12345068679",
+   "name": "Nha Nghi Homestay 42",
+   "group": "Lưu trú",
+   "code": "05251",
+   "xy": [
+    105.071575,
+    20.65224
+   ],
+   "tags": {
+    "addr:housenumber": "42",
+    "tourism": "guest_house"
+   }
+  },
+  {
+   "id": "n/12345069629",
+   "name": "Hoa Lieu Homesyay 16",
+   "group": "Lưu trú",
+   "code": "05251",
+   "xy": [
+    105.071753,
+    20.651442
+   ],
+   "tags": {
+    "tourism": "guest_house"
+   }
+  },
+  {
+   "id": "n/12345071406",
+   "name": "An Nguyen Homestay",
+   "group": "Lưu trú",
+   "code": "05251",
+   "xy": [
+    105.072043,
+    20.652567
+   ],
+   "tags": {
+    "tourism": "guest_house"
+   }
+  },
+  {
+   "id": "n/12345075060",
+   "name": "Duc's Homestay 139",
+   "group": "Lưu trú",
+   "code": "05251",
+   "xy": [
+    105.072108,
+    20.652444
+   ],
+   "tags": {
+    "addr:housenumber": "139",
+    "tourism": "guest_house"
+   }
+  },
+  {
+   "id": "n/12345076135",
+   "name": "Long Di Homestay 29",
+   "group": "Lưu trú",
+   "code": "05251",
+   "xy": [
+    105.071876,
+    20.652078
+   ],
+   "tags": {
+    "addr:housenumber": "29",
+    "tourism": "guest_house"
+   }
+  },
+  {
+   "id": "n/12345076315",
+   "name": "Nha Hang Homestay 27",
+   "group": "Lưu trú",
+   "code": "05251",
+   "xy": [
+    105.071342,
+    20.652338
+   ],
+   "tags": {
+    "addr:housenumber": "27",
+    "tourism": "guest_house"
+   }
+  },
+  {
+   "id": "n/12345077262",
+   "name": "Anh Duong Homestay 102",
+   "group": "Lưu trú",
+   "code": "05251",
+   "xy": [
+    105.071672,
+    20.65164
+   ],
+   "tags": {
+    "tourism": "guest_house"
+   }
+  },
+  {
+   "id": "n/12345081488",
+   "name": "Ha Thi Trang Homestay 15",
+   "group": "Lưu trú",
+   "code": "05251",
+   "xy": [
+    105.071701,
+    20.652767
+   ],
+   "tags": {
+    "addr:housenumber": "15",
+    "tourism": "guest_house"
+   }
+  },
+  {
+   "id": "n/12345081754",
+   "name": "Bong Cai Xanh Homestay 138",
+   "group": "Lưu trú",
+   "code": "05251",
+   "xy": [
+    105.071807,
+    20.652507
+   ],
+   "tags": {
+    "addr:housenumber": "138",
+    "tourism": "guest_house"
+   }
+  },
+  {
+   "id": "n/12452410306",
+   "name": "Homestay Family",
+   "group": "Lưu trú",
+   "code": "08686",
+   "xy": [
+    105.294114,
+    21.031615
+   ],
+   "tags": {
+    "tourism": "guest_house"
+   }
+  },
+  {
+   "id": "n/13337791001",
+   "name": "Homestay Hoa Quả Sơn Nà Bờ",
+   "group": "Lưu trú",
+   "code": "05068",
+   "xy": [
+    105.61463,
+    20.57839
+   ],
+   "tags": {
+    "addr:street": "Đường 12B",
+    "tourism": "motel"
+   }
+  },
+  {
+   "id": "n/13397007783",
+   "name": "Quán Quê",
+   "group": "Ăn uống",
+   "code": "07894",
+   "xy": [
+    105.382021,
+    21.324601
+   ],
+   "tags": {
+    "addr:housenumber": "Số 9, Ngõ 2215",
+    "addr:street": "Đường Hùng Vương",
+    "amenity": "restaurant"
+   }
+  },
+  {
+   "id": "n/13461821526",
+   "name": "Homestay Y Sao",
+   "group": "Lưu trú",
+   "code": "05212",
+   "xy": [
+    104.90531,
+    20.749773
+   ],
+   "tags": {
+    "tourism": "guest_house"
+   }
+  },
+  {
+   "id": "n/13461821527",
+   "name": "Pa Co Home",
+   "group": "Lưu trú",
+   "code": "05212",
+   "xy": [
+    104.906706,
+    20.749992
+   ],
+   "tags": {
+    "tourism": "guest_house"
+   }
+  },
+  {
+   "id": "n/13475994023",
+   "name": "LA Mai Chau",
+   "group": "Ăn uống",
+   "code": "05200",
+   "xy": [
+    105.072307,
+    20.655579
+   ],
+   "tags": {
+    "amenity": "restaurant"
+   }
+  },
+  {
+   "id": "n/13584778101",
+   "name": "Nhà hàng Minh Luân",
+   "group": "Ăn uống",
+   "code": "08674",
+   "xy": [
+    105.28286,
+    21.155721
+   ],
+   "tags": {
+    "amenity": "restaurant"
+   }
+  },
+  {
+   "id": "n/13584938402",
+   "name": "Mơ Coffee & Tea",
+   "group": "Ăn uống",
+   "code": "08674",
+   "xy": [
+    105.286618,
+    21.153161
+   ],
+   "tags": {
+    "amenity": "cafe"
+   }
+  },
+  {
+   "id": "n/13584942102",
+   "name": "Nhà hàng 87",
+   "group": "Ăn uống",
+   "code": "08674",
+   "xy": [
+    105.286044,
+    21.153284
+   ],
+   "tags": {
+    "amenity": "restaurant"
+   }
+  },
+  {
+   "id": "n/13584942402",
+   "name": "Nhà hàng Minh Nhung",
+   "group": "Ăn uống",
+   "code": "08674",
+   "xy": [
+    105.285235,
+    21.153265
+   ],
+   "tags": {
+    "amenity": "restaurant"
+   }
+  },
+  {
+   "id": "n/13584953805",
+   "name": "Nhà hàng Trang Tạo",
+   "group": "Ăn uống",
+   "code": "08674",
+   "xy": [
+    105.285299,
+    21.153267
+   ],
+   "tags": {
+    "amenity": "restaurant"
+   }
+  },
+  {
+   "id": "n/13732334401",
+   "name": "Thuyết Nhung Homestay",
+   "group": "Lưu trú",
+   "code": "05245",
+   "xy": [
+    105.006448,
+    20.612803
+   ],
+   "tags": {
+    "tourism": "guest_house"
+   }
+  },
+  {
+   "id": "n/13732335801",
+   "name": "Dan Nhu Homestay",
+   "group": "Lưu trú",
+   "code": "05245",
+   "xy": [
+    105.006292,
+    20.613169
+   ],
+   "tags": {
+    "tourism": "guest_house"
+   }
+  },
+  {
+   "id": "n/13732341901",
+   "name": "Thai Tâm Homestay",
+   "group": "Lưu trú",
+   "code": "05245",
+   "xy": [
+    105.006114,
+    20.61329
+   ],
+   "tags": {
+    "tourism": "guest_house"
+   }
+  },
+  {
+   "id": "n/13732344002",
+   "name": "Ban Buoc Homestay",
+   "group": "Lưu trú",
+   "code": "05245",
+   "xy": [
+    104.96468,
+    20.652249
+   ],
+   "tags": {
+    "tourism": "guest_house"
+   }
+  },
+  {
+   "id": "n/13912256781",
+   "name": "Nhà nghỉ Cao Sơn 3",
+   "group": "Lưu trú",
+   "code": "04924",
+   "xy": [
+    105.573959,
+    20.919417
+   ],
+   "tags": {
+    "tourism": "motel"
+   }
+  },
+  {
+   "id": "n/14052570672",
+   "name": "Metta Hoan Ngoc Vegan Restaurant",
+   "group": "Ăn uống",
+   "code": "08674",
+   "xy": [
+    105.28059,
+    21.153146
+   ],
+   "tags": {
+    "addr:housenumber": "Khu 1",
+    "amenity": "restaurant"
+   }
+  },
+  {
+   "id": "n/14211146001",
+   "name": "Amaz",
+   "group": "Ăn uống",
+   "code": "08173",
+   "xy": [
+    105.197176,
+    21.52436
+   ],
+   "tags": {
+    "amenity": "cafe"
+   }
+  },
+  {
+   "id": "n/14515931258",
+   "name": "Cây xăng dầu Việt Đức",
+   "group": "Trạm xăng",
+   "code": "08467",
+   "xy": [
+    105.252276,
+    21.295119
+   ],
+   "tags": {
+    "amenity": "fuel"
+   }
+  },
+  {
+   "id": "n/14515944792",
+   "name": "Cây Xăng Hợp Hải-Huy Hoàng",
+   "group": "Trạm xăng",
+   "code": "08521",
+   "xy": [
+    105.262594,
+    21.286606
+   ],
+   "tags": {
+    "amenity": "fuel"
+   }
+  },
+  {
+   "id": "n/14517404691",
+   "name": "SIÊU THỊ ALOHA",
+   "group": "Bán lẻ",
+   "code": "08494",
+   "xy": [
+    105.285433,
+    21.315396
+   ],
+   "tags": {
+    "shop": "supermarket"
+   }
+  },
+  {
+   "id": "n/14517472679",
+   "name": "CÂY XĂNG TỨ XÃ",
+   "group": "Trạm xăng",
+   "code": "08521",
+   "xy": [
+    105.309198,
+    21.298949
+   ],
+   "tags": {
+    "amenity": "fuel"
+   }
+  },
+  {
+   "id": "n/14517495813",
+   "name": "CỬA HÀNG XĂNG DẦU SƠN DƯƠNG",
+   "group": "Trạm xăng",
+   "code": "08521",
+   "xy": [
+    105.29367,
+    21.298668
+   ],
+   "tags": {
+    "amenity": "fuel"
+   }
+  },
+  {
+   "id": "n/14517545405",
+   "name": "CỬA HÀNG XĂNG DẦU PETROLIMEX",
+   "group": "Trạm xăng",
+   "code": "08527",
+   "xy": [
+    105.344456,
+    21.310422
+   ],
+   "tags": {
+    "amenity": "fuel"
+   }
+  },
+  {
+   "id": "n/14517574809",
+   "name": "CỬA HÀNG XĂNG DẦU PETROLIMEX",
+   "group": "Trạm xăng",
+   "code": "08494",
+   "xy": [
+    105.284402,
+    21.315162
+   ],
+   "tags": {
+    "amenity": "fuel"
+   }
+  },
+  {
+   "id": "w/396415683",
+   "name": "Nhà máy Giấy Bãi Bằng",
+   "group": "Nhà máy",
+   "code": "08230",
+   "xy": [
+    105.315738,
+    21.41654
+   ],
+   "tags": {
+    "landuse": "industrial"
+   },
+   "shape": [
+    [
+     105.3156268,
+     21.4127848
+    ],
+    [
+     105.3175905,
+     21.4131966
+    ],
+    [
+     105.3186159,
+     21.4133211
+    ],
+    [
+     105.3194183,
+     21.4131689
+    ],
+    [
+     105.3197155,
+     21.4146908
+    ],
+    [
+     105.3201168,
+     21.4148568
+    ],
+    [
+     105.3191806,
+     21.4171948
+    ],
+    [
+     105.319876,
+     21.4198846
+    ],
+    [
+     105.3168499,
+     21.4207534
+    ],
+    [
+     105.3163498,
+     21.4195626
+    ],
+    [
+     105.3128618,
+     21.42064
+    ],
+    [
+     105.3112617,
+     21.4181942
+    ],
+    [
+     105.3123392,
+     21.415886
+    ],
+    [
+     105.3127706,
+     21.4152889
+    ],
+    [
+     105.3133789,
+     21.4144469
+    ],
+    [
+     105.3136433,
+     21.4142741
+    ],
+    [
+     105.3148984,
+     21.4134537
+    ],
+    [
+     105.3155974,
+     21.4134223
+    ],
+    [
+     105.3156268,
+     21.4127848
+    ]
+   ]
+  },
+  {
+   "id": "w/592139706",
+   "name": "Bưu điện tỉnh Hoà Bình",
+   "group": "Bưu điện",
+   "code": "04795",
+   "xy": [
+    105.342734,
+    20.81628
+   ],
+   "tags": {
+    "amenity": "post_office"
+   },
+   "shape": [
+    [
+     105.3422395,
+     20.8161246
+    ],
+    [
+     105.3423359,
+     20.8159689
+    ],
+    [
+     105.3424869,
+     20.8160506
+    ],
+    [
+     105.3424736,
+     20.816072
+    ],
+    [
+     105.3427353,
+     20.8162137
+    ],
+    [
+     105.3427502,
+     20.8161896
+    ],
+    [
+     105.3428561,
+     20.8162469
+    ],
+    [
+     105.3427945,
+     20.8163463
+    ],
+    [
+     105.3427819,
+     20.8163395
+    ],
+    [
+     105.3426362,
+     20.8165745
+    ],
+    [
+     105.3426121,
+     20.8165885
+    ],
+    [
+     105.3425858,
+     20.8165923
+    ],
+    [
+     105.3425542,
+     20.8165839
+    ],
+    [
+     105.342155,
+     20.8163737
+    ],
+    [
+     105.3422283,
+     20.816252
+    ],
+    [
+     105.3423158,
+     20.816298
+    ],
+    [
+     105.3423012,
+     20.8163223
+    ],
+    [
+     105.3424942,
+     20.8164239
+    ],
+    [
+     105.3426061,
+     20.8163997
+    ],
+    [
+     105.3426514,
+     20.8163267
+    ],
+    [
+     105.3426152,
+     20.8163071
+    ],
+    [
+     105.342643,
+     20.8162622
+    ],
+    [
+     105.3424249,
+     20.8161442
+    ],
+    [
+     105.3423874,
+     20.8162047
+    ],
+    [
+     105.3422395,
+     20.8161246
+    ]
+   ]
+  },
+  {
+   "id": "w/1030050836",
+   "name": "Bưu điện tỉnh Vĩnh Phúc",
+   "group": "Bưu điện",
+   "code": "08716",
+   "xy": [
+    105.593536,
+    21.307728
+   ],
+   "tags": {
+    "amenity": "post_office"
+   },
+   "shape": [
+    [
+     105.593399,
+     21.3076476
+    ],
+    [
+     105.5934845,
+     21.3076034
+    ],
+    [
+     105.593549,
+     21.3077117
+    ],
+    [
+     105.5935998,
+     21.3076854
+    ],
+    [
+     105.5936352,
+     21.3077449
+    ],
+    [
+     105.593762,
+     21.3076793
+    ],
+    [
+     105.5938117,
+     21.3077627
+    ],
+    [
+     105.5936146,
+     21.3078647
+    ],
+    [
+     105.593504,
+     21.3078236
+    ],
+    [
+     105.593399,
+     21.3076476
+    ]
+   ]
+  },
+  {
+   "id": "w/1035046949",
+   "name": "Bưu điện Tam Đảo",
+   "group": "Bưu điện",
+   "code": "08911",
+   "xy": [
+    105.645625,
+    21.456559
+   ],
+   "tags": {
+    "amenity": "post_office"
+   },
+   "shape": [
+    [
+     105.6455654,
+     21.4564919
+    ],
+    [
+     105.645696,
+     21.4564521
+    ],
+    [
+     105.6457618,
+     21.4566388
+    ],
+    [
+     105.6456412,
+     21.4566756
+    ],
+    [
+     105.6456118,
+     21.4565921
+    ],
+    [
+     105.6456937,
+     21.4565671
+    ],
+    [
+     105.645688,
+     21.4565512
+    ],
+    [
+     105.6455961,
+     21.4565792
+    ],
+    [
+     105.6455654,
+     21.4564919
+    ]
+   ]
+  },
+  {
+   "id": "w/1079368031",
+   "name": "Trường Mầm non Đồng Xuân",
+   "group": "Mầm non",
+   "code": "08746",
+   "xy": [
+    105.730639,
+    21.277032
+   ],
+   "tags": {
+    "amenity": "kindergarten"
+   },
+   "shape": [
+    [
+     105.7301749,
+     21.2771629
+    ],
+    [
+     105.7309179,
+     21.2773529
+    ],
+    [
+     105.7310145,
+     21.2773554
+    ],
+    [
+     105.7310225,
+     21.2771879
+    ],
+    [
+     105.7311352,
+     21.2767955
+    ],
+    [
+     105.7310869,
+     21.276713
+    ],
+    [
+     105.7308616,
+     21.2766105
+    ],
+    [
+     105.7307141,
+     21.2765706
+    ],
+    [
+     105.7306872,
+     21.2766355
+    ],
+    [
+     105.7302903,
+     21.2765781
+    ],
+    [
+     105.7302071,
+     21.2768955
+    ],
+    [
+     105.7302447,
+     21.2769005
+    ],
+    [
+     105.7301749,
+     21.2771629
+    ]
+   ]
+  },
+  {
+   "id": "w/1091824467",
+   "name": "Trường Mầm non Nhân Đạo",
+   "group": "Mầm non",
+   "code": "08782",
+   "xy": [
+    105.371955,
+    21.459033
+   ],
+   "tags": {
+    "amenity": "kindergarten"
+   },
+   "shape": [
+    [
+     105.3713575,
+     21.4590829
+    ],
+    [
+     105.3715606,
+     21.4589829
+    ],
+    [
+     105.3716937,
+     21.458972
+    ],
+    [
+     105.3718432,
+     21.4588982
+    ],
+    [
+     105.3718198,
+     21.4585439
+    ],
+    [
+     105.3721047,
+     21.458444
+    ],
+    [
+     105.372581,
+     21.4589416
+    ],
+    [
+     105.3721397,
+     21.4592502
+    ],
+    [
+     105.3716587,
+     21.4595653
+    ],
+    [
+     105.3713575,
+     21.4590829
+    ]
+   ]
+  },
+  {
+   "id": "w/1152638424",
+   "name": "Trường Mầm non Định Trung",
+   "group": "Mầm non",
+   "code": "08716",
+   "xy": [
+    105.58684,
+    21.319521
+   ],
+   "tags": {
+    "amenity": "kindergarten"
+   },
+   "shape": [
+    [
+     105.5871143,
+     21.3189122
+    ],
+    [
+     105.5870467,
+     21.3190175
+    ],
+    [
+     105.5870092,
+     21.3191941
+    ],
+    [
+     105.5869744,
+     21.3193579
+    ],
+    [
+     105.5869576,
+     21.3193868
+    ],
+    [
+     105.587451,
+     21.3194735
+    ],
+    [
+     105.5872428,
+     21.3198806
+    ],
+    [
+     105.5871747,
+     21.3199037
+    ],
+    [
+     105.5871211,
+     21.3199814
+    ],
+    [
+     105.5871279,
+     21.320023
+    ],
+    [
+     105.5870271,
+     21.3201553
+    ],
+    [
+     105.5869774,
+     21.320267
+    ],
+    [
+     105.5865381,
+     21.3200208
+    ],
+    [
+     105.586673,
+     21.3198035
+    ],
+    [
+     105.5862227,
+     21.3195676
+    ],
+    [
+     105.5867775,
+     21.3187172
+    ],
+    [
+     105.5871143,
+     21.3189122
+    ]
+   ]
+  },
+  {
+   "id": "w/1152638431",
+   "name": "Trường Mầm non Thanh Trù",
+   "group": "Mầm non",
+   "code": "08707",
+   "xy": [
+    105.614362,
+    21.282847
+   ],
+   "tags": {
+    "amenity": "kindergarten"
+   },
+   "shape": [
+    [
+     105.6140204,
+     21.2824642
+    ],
+    [
+     105.6139891,
+     21.2831489
+    ],
+    [
+     105.6146799,
+     21.2832156
+    ],
+    [
+     105.6147536,
+     21.2825447
+    ],
+    [
+     105.6140204,
+     21.2824642
+    ]
+   ]
+  },
+  {
+   "id": "w/1171650822",
+   "name": "Trường Mầm non Dân Chủ",
+   "group": "Mầm non",
+   "code": "04828",
+   "xy": [
+    105.353657,
+    20.793799
+   ],
+   "tags": {
+    "amenity": "kindergarten"
+   },
+   "shape": [
+    [
+     105.353745,
+     20.7934549
+    ],
+    [
+     105.3532846,
+     20.7937195
+    ],
+    [
+     105.3534509,
+     20.7941433
+    ],
+    [
+     105.3536816,
+     20.7940781
+    ],
+    [
+     105.3539311,
+     20.7939653
+    ],
+    [
+     105.3540562,
+     20.7938787
+    ],
+    [
+     105.353745,
+     20.7934549
+    ]
+   ]
+  },
+  {
+   "id": "w/1211601211",
+   "name": "Trường Mầm non Giấy Bãi Bằng",
+   "group": "Mầm non",
+   "code": "08230",
+   "xy": [
+    105.314325,
+    21.399824
+   ],
+   "tags": {
+    "amenity": "kindergarten"
+   },
+   "shape": [
+    [
+     105.314555,
+     21.4002967
+    ],
+    [
+     105.314783,
+     21.3997798
+    ],
+    [
+     105.3145765,
+     21.3996999
+    ],
+    [
+     105.314437,
+     21.3996874
+    ],
+    [
+     105.3144343,
+     21.39962
+    ],
+    [
+     105.3141393,
+     21.3996075
+    ],
+    [
+     105.3139032,
+     21.3996075
+    ],
+    [
+     105.3135358,
+     21.3994352
+    ],
+    [
+     105.3134473,
+     21.399625
+    ],
+    [
+     105.3134312,
+     21.3997423
+    ],
+    [
+     105.3134687,
+     21.3998672
+    ],
+    [
+     105.3135492,
+     21.3999296
+    ],
+    [
+     105.3136431,
+     21.3999946
+    ],
+    [
+     105.3137737,
+     21.3996389
+    ],
+    [
+     105.3139141,
+     21.3997208
+    ],
+    [
+     105.3138185,
+     21.4000774
+    ],
+    [
+     105.3138684,
+     21.4001494
+    ],
+    [
+     105.3139703,
+     21.4001994
+    ],
+    [
+     105.314555,
+     21.4002967
+    ]
+   ]
+  },
+  {
+   "id": "w/1213750888",
+   "name": "Trường Mầm non Đồng Tâm",
+   "group": "Mầm non",
+   "code": "08707",
+   "xy": [
+    105.572574,
+    21.309458
+   ],
+   "tags": {
+    "amenity": "kindergarten"
+   },
+   "shape": [
+    [
+     105.5720539,
+     21.3099328
+    ],
+    [
+     105.5722577,
+     21.3098429
+    ],
+    [
+     105.5722457,
+     21.3097704
+    ],
+    [
+     105.5723556,
+     21.3097367
+    ],
+    [
+     105.5723261,
+     21.3096155
+    ],
+    [
+     105.5723648,
+     21.3096059
+    ],
+    [
+     105.5730087,
+     21.309477
+    ],
+    [
+     105.5730302,
+     21.3094743
+    ],
+    [
+     105.5729363,
+     21.308982
+    ],
+    [
+     105.572196,
+     21.309032
+    ],
+    [
+     105.5721263,
+     21.3094418
+    ],
+    [
+     105.572011,
+     21.3098391
+    ],
+    [
+     105.5720539,
+     21.3099328
+    ]
+   ]
+  },
+  {
+   "id": "w/1213750900",
+   "name": "Trường Mầm non Đồng Tâm B",
+   "group": "Mầm non",
+   "code": "08707",
+   "xy": [
+    105.596378,
+    21.281096
+   ],
+   "tags": {
+    "amenity": "kindergarten"
+   },
+   "shape": [
+    [
+     105.5961681,
+     21.2817613
+    ],
+    [
+     105.5967126,
+     21.2818188
+    ],
+    [
+     105.5967286,
+     21.2816338
+    ],
+    [
+     105.596734,
+     21.2805575
+    ],
+    [
+     105.5959401,
+     21.28049
+    ],
+    [
+     105.5961091,
+     21.2817005
+    ],
+    [
+     105.5961681,
+     21.2817613
+    ]
+   ]
+  },
+  {
+   "id": "w/1213752893",
+   "name": "Trường Mầm non Hội Hợp B",
+   "group": "Mầm non",
+   "code": "08707",
+   "xy": [
+    105.563787,
+    21.299337
+   ],
+   "tags": {
+    "amenity": "kindergarten"
+   },
+   "shape": [
+    [
+     105.5630961,
+     21.2991146
+    ],
+    [
+     105.5632168,
+     21.2996469
+    ],
+    [
+     105.5638015,
+     21.2995694
+    ],
+    [
+     105.5638176,
+     21.2996469
+    ],
+    [
+     105.564464,
+     21.2995594
+    ],
+    [
+     105.5643621,
+     21.2989297
+    ],
+    [
+     105.5630961,
+     21.2991146
+    ]
+   ]
+  },
+  {
+   "id": "w/1213752900",
+   "name": "Trường Mầm non Hội Hợp A",
+   "group": "Mầm non",
+   "code": "08707",
+   "xy": [
+    105.558229,
+    21.294974
+   ],
+   "tags": {
+    "amenity": "kindergarten"
+   },
+   "shape": [
+    [
+     105.5583058,
+     21.2952372
+    ],
+    [
+     105.5588396,
+     21.2945575
+    ],
+    [
+     105.5583648,
+     21.2942501
+    ],
+    [
+     105.5581315,
+     21.2945275
+    ],
+    [
+     105.5579089,
+     21.29435
+    ],
+    [
+     105.5575843,
+     21.2947099
+    ],
+    [
+     105.5583058,
+     21.2952372
+    ]
+   ]
+  },
+  {
+   "id": "w/1213752922",
+   "name": "Trường Mầm non Đống Đa",
+   "group": "Mầm non",
+   "code": "08716",
+   "xy": [
+    105.596902,
+    21.301855
+   ],
+   "tags": {
+    "amenity": "kindergarten"
+   },
+   "shape": [
+    [
+     105.5964555,
+     21.301995
+    ],
+    [
+     105.5970724,
+     21.3020825
+    ],
+    [
+     105.5972682,
+     21.30198
+    ],
+    [
+     105.5973433,
+     21.3017301
+    ],
+    [
+     105.5965976,
+     21.3015277
+    ],
+    [
+     105.5964555,
+     21.301995
+    ]
+   ]
+  },
+  {
+   "id": "w/1213752933",
+   "name": "Trường Mầm non Ngô Quyền",
+   "group": "Mầm non",
+   "code": "08716",
+   "xy": [
+    105.595657,
+    21.305262
+   ],
+   "tags": {
+    "amenity": "kindergarten"
+   },
+   "shape": [
+    [
+     105.5954033,
+     21.3055247
+    ],
+    [
+     105.5959934,
+     21.3053448
+    ],
+    [
+     105.5958861,
+     21.3050849
+    ],
+    [
+     105.5957815,
+     21.3050524
+    ],
+    [
+     105.5956983,
+     21.3050025
+    ],
+    [
+     105.5955723,
+     21.3050175
+    ],
+    [
+     105.5954462,
+     21.3050649
+    ],
+    [
+     105.5953657,
+     21.3052099
+    ],
+    [
+     105.5953443,
+     21.3053148
+    ],
+    [
+     105.5954033,
+     21.3055247
+    ]
+   ]
+  },
+  {
+   "id": "w/1218979790",
+   "name": "Tập đoàn Nhôm Sông Hồng Shalumi",
+   "group": "Doanh nghiệp",
+   "code": "07909",
+   "xy": [
+    105.42244,
+    21.300403
+   ],
+   "tags": {
+    "landuse": "industrial"
+   },
+   "shape": [
+    [
+     105.4240312,
+     21.3001273
+    ],
+    [
+     105.4234086,
+     21.3002101
+    ],
+    [
+     105.423524,
+     21.3007394
+    ],
+    [
+     105.4232611,
+     21.3010406
+    ],
+    [
+     105.4231963,
+     21.3009813
+    ],
+    [
+     105.4228004,
+     21.3013869
+    ],
+    [
+     105.4229084,
+     21.3014674
+    ],
+    [
+     105.4227357,
+     21.3016451
+    ],
+    [
+     105.4224514,
+     21.3018161
+    ],
+    [
+     105.4221995,
+     21.3018686
+    ],
+    [
+     105.4221995,
+     21.3019562
+    ],
+    [
+     105.4214227,
+     21.3021
+    ],
+    [
+     105.4213816,
+     21.3018689
+    ],
+    [
+     105.4212478,
+     21.300976
+    ],
+    [
+     105.4213408,
+     21.3009243
+    ],
+    [
+     105.421455,
+     21.3005959
+    ],
+    [
+     105.4212559,
+     21.299132
+    ],
+    [
+     105.4218616,
+     21.2990278
+    ],
+    [
+     105.4219405,
+     21.2995706
+    ],
+    [
+     105.4238006,
+     21.2993314
+    ],
+    [
+     105.4240312,
+     21.3001273
+    ]
+   ]
+  },
+  {
+   "id": "w/1324293420",
+   "name": "Hanyang Digitech Vina",
+   "group": "Doanh nghiệp",
+   "code": "07954",
+   "xy": [
+    105.253181,
+    21.425172
+   ],
+   "tags": {
+    "industrial": "electronics"
+   },
+   "shape": [
+    [
+     105.2518492,
+     21.424862
+    ],
+    [
+     105.2542115,
+     21.425985
+    ],
+    [
+     105.254471,
+     21.425481
+    ],
+    [
+     105.2521815,
+     21.4243169
+    ],
+    [
+     105.2518492,
+     21.424862
+    ]
+   ]
+  },
+  {
+   "id": "w/1324293616",
+   "name": "BYD Electronics",
+   "group": "Doanh nghiệp",
+   "code": "07942",
+   "xy": [
+    105.247711,
+    21.42886
+   ],
+   "tags": {
+    "industrial": "electric_car",
+    "landuse": "industrial"
+   },
+   "shape": [
+    [
+     105.2459948,
+     21.4300072
+    ],
+    [
+     105.2476586,
+     21.4307643
+    ],
+    [
+     105.2494579,
+     21.4277127
+    ],
+    [
+     105.2477325,
+     21.4269211
+    ],
+    [
+     105.2459948,
+     21.4300072
+    ]
+   ]
+  },
+  {
+   "id": "w/1330108890",
+   "name": "Nhà máy Nước sạch Sông Đà",
+   "group": "Nhà máy",
+   "code": "04897",
+   "xy": [
+    105.382876,
+    20.967813
+   ],
+   "tags": {
+    "man_made": "water_works"
+   },
+   "shape": [
+    [
+     105.3810439,
+     20.9675152
+    ],
+    [
+     105.3828444,
+     20.9696235
+    ],
+    [
+     105.3847376,
+     20.9681098
+    ],
+    [
+     105.3839444,
+     20.9672773
+    ],
+    [
+     105.3843786,
+     20.9669529
+    ],
+    [
+     105.3838692,
+     20.9667313
+    ],
+    [
+     105.3835565,
+     20.9661582
+    ],
+    [
+     105.3834234,
+     20.9659528
+    ],
+    [
+     105.3833134,
+     20.9658663
+    ],
+    [
+     105.3832208,
+     20.9658825
+    ],
+    [
+     105.3828734,
+     20.9660717
+    ],
+    [
+     105.3810439,
+     20.9675152
+    ]
+   ]
+  },
+  {
+   "id": "w/1342111843",
+   "name": "Top View Coffee",
+   "group": "Ăn uống",
+   "code": "05200",
+   "xy": [
+    105.085666,
+    20.676775
+   ],
+   "tags": {
+    "amenity": "cafe"
+   },
+   "shape": [
+    [
+     105.0855937,
+     20.6768205
+    ],
+    [
+     105.0856619,
+     20.676818
+    ],
+    [
+     105.0856613,
+     20.6768013
+    ],
+    [
+     105.085741,
+     20.6767984
+    ],
+    [
+     105.0857388,
+     20.6767469
+    ],
+    [
+     105.0855908,
+     20.6767523
+    ],
+    [
+     105.0855937,
+     20.6768205
+    ]
+   ]
+  },
+  {
+   "id": "w/1382705134",
+   "name": "Bưu điện Khu công nghiệp Lương Sơn",
+   "group": "Bưu điện",
+   "code": "04924",
+   "xy": [
+    105.548376,
+    20.882429
+   ],
+   "tags": {
+    "amenity": "post_office"
+   },
+   "shape": [
+    [
+     105.5483248,
+     20.8823235
+    ],
+    [
+     105.5485002,
+     20.8824197
+    ],
+    [
+     105.5484276,
+     20.8825354
+    ],
+    [
+     105.5482521,
+     20.8824392
+    ],
+    [
+     105.5483248,
+     20.8823235
+    ]
+   ]
+  },
+  {
+   "id": "w/1387960300",
+   "name": "Nhà hàng Ngọc Trai",
+   "group": "Ăn uống",
+   "code": "08674",
+   "xy": [
+    105.28224,
+    21.166563
+   ],
+   "tags": {
+    "amenity": "restaurant"
+   },
+   "shape": [
+    [
+     105.2819217,
+     21.1669041
+    ],
+    [
+     105.2819393,
+     21.1668021
+    ],
+    [
+     105.2818911,
+     21.1667935
+    ],
+    [
+     105.2819125,
+     21.1667028
+    ],
+    [
+     105.2821293,
+     21.1667408
+    ],
+    [
+     105.2821895,
+     21.1664237
+    ],
+    [
+     105.282006,
+     21.166396
+    ],
+    [
+     105.2820199,
+     21.1663113
+    ],
+    [
+     105.282347,
+     21.166358
+    ],
+    [
+     105.2822609,
+     21.166949
+    ],
+    [
+     105.2819217,
+     21.1669041
+    ]
+   ]
+  },
+  {
+   "id": "w/1424454861",
+   "name": "Trường Mầm non Trưng Nhị",
+   "group": "Mầm non",
+   "code": "08740",
+   "xy": [
+    105.702332,
+    21.245658
+   ],
+   "tags": {
+    "amenity": "kindergarten"
+   },
+   "shape": [
+    [
+     105.7017136,
+     21.2461201
+    ],
+    [
+     105.7027957,
+     21.2459582
+    ],
+    [
+     105.70281,
+     21.2452136
+    ],
+    [
+     105.7028129,
+     21.2451144
+    ],
+    [
+     105.7028042,
+     21.2450902
+    ],
+    [
+     105.702713,
+     21.2450824
+    ],
+    [
+     105.7024997,
+     21.245064
+    ],
+    [
+     105.7021417,
+     21.2450332
+    ],
+    [
+     105.7021444,
+     21.2452221
+    ],
+    [
+     105.7021482,
+     21.2454834
+    ],
+    [
+     105.701862,
+     21.2454804
+    ],
+    [
+     105.7018621,
+     21.245502
+    ],
+    [
+     105.7018637,
+     21.2458138
+    ],
+    [
+     105.7017173,
+     21.2458168
+    ],
+    [
+     105.7017136,
+     21.2461201
+    ]
+   ]
+  },
+  {
+   "id": "w/1454929072",
+   "name": "Trạm Coffee",
+   "group": "Ăn uống",
+   "code": "07918",
+   "xy": [
+    105.351471,
+    21.359419
+   ],
+   "tags": {
+    "amenity": "cafe"
+   },
+   "shape": [
+    [
+     105.3513732,
+     21.359411
+    ],
+    [
+     105.3514133,
+     21.3593447
+    ],
+    [
+     105.3515684,
+     21.3594262
+    ],
+    [
+     105.3515282,
+     21.3594925
+    ],
+    [
+     105.3513732,
+     21.359411
+    ]
+   ]
+  },
+  {
+   "id": "w/1462471696",
+   "name": "Trường Mầm Non Hà Thạch",
+   "group": "Mầm non",
+   "code": "07954",
+   "xy": [
+    105.247934,
+    21.405176
+   ],
+   "tags": {
+    "amenity": "kindergarten"
+   },
+   "shape": [
+    [
+     105.2475536,
+     21.4055921
+    ],
+    [
+     105.2483066,
+     21.4055979
+    ],
+    [
+     105.2483142,
+     21.4047605
+    ],
+    [
+     105.2475611,
+     21.4047546
+    ],
+    [
+     105.2475536,
+     21.4055921
+    ]
+   ]
+  },
+  {
+   "id": "w/1481281909",
+   "name": "Nhà hàng Quyết Còi",
+   "group": "Ăn uống",
+   "code": "08674",
+   "xy": [
+    105.299985,
+    21.138114
+   ],
+   "tags": {
+    "amenity": "restaurant"
+   },
+   "shape": [
+    [
+     105.3000853,
+     21.1382386
+    ],
+    [
+     105.3001616,
+     21.1381527
+    ],
+    [
+     105.2998762,
+     21.1379684
+    ],
+    [
+     105.299837,
+     21.1380236
+    ],
+    [
+     105.2997998,
+     21.1380758
+    ],
+    [
+     105.3000853,
+     21.1382386
+    ]
+   ]
+  },
+  {
+   "id": "w/1528015936",
+   "name": "Nhà máy Bánh kẹo Hải Hà 1",
+   "group": "Nhà máy",
+   "code": "07909",
+   "xy": [
+    105.407786,
+    21.303259
+   ],
+   "tags": {
+    "landuse": "industrial"
+   },
+   "shape": [
+    [
+     105.4077522,
+     21.3019668
+    ],
+    [
+     105.4086589,
+     21.3042432
+    ],
+    [
+     105.4078403,
+     21.3044815
+    ],
+    [
+     105.4068752,
+     21.302274
+    ],
+    [
+     105.4077522,
+     21.3019668
+    ]
+   ]
+  },
+  {
+   "id": "w/1528015937",
+   "name": "Nhà máy Daesang Việt Trì",
+   "group": "Nhà máy",
+   "code": "07909",
+   "xy": [
+    105.411359,
+    21.302851
+   ],
+   "tags": {
+    "landuse": "industrial"
+   },
+   "shape": [
+    [
+     105.4099155,
+     21.3014096
+    ],
+    [
+     105.4122823,
+     21.3011543
+    ],
+    [
+     105.4124018,
+     21.302321
+    ],
+    [
+     105.4125277,
+     21.3023019
+    ],
+    [
+     105.412801,
+     21.3035825
+    ],
+    [
+     105.411036,
+     21.303615
+    ],
+    [
+     105.4109735,
+     21.3033816
+    ],
+    [
+     105.4101389,
+     21.3034465
+    ],
+    [
+     105.4099155,
+     21.3014096
+    ]
+   ]
+  },
+  {
+   "id": "w/1544983591",
+   "name": "Trưởng mầm non Thị trấn Vĩnh Tường",
+   "group": "Mầm non",
+   "code": "09076",
+   "xy": [
+    105.510443,
+    21.217909
+   ],
+   "tags": {
+    "addr:street": "Ngõ 2 Nguyễn Tông Lỗi",
+    "amenity": "kindergarten"
+   },
+   "shape": [
+    [
+     105.5100453,
+     21.217961
+    ],
+    [
+     105.5103676,
+     21.2182645
+    ],
+    [
+     105.510843,
+     21.217858
+    ],
+    [
+     105.5104753,
+     21.2175851
+    ],
+    [
+     105.5100453,
+     21.217961
+    ]
+   ]
+  },
+  {
+   "id": "w/1545018230",
+   "name": "Trường Mầm non Liên Cơ",
+   "group": "Mầm non",
+   "code": "09076",
+   "xy": [
+    105.509436,
+    21.223098
+   ],
+   "tags": {
+    "addr:housenumber": "7",
+    "addr:street": "Đường Chu Văn An",
+    "amenity": "kindergarten"
+   },
+   "shape": [
+    [
+     105.508843,
+     21.2230379
+    ],
+    [
+     105.5095157,
+     21.2236826
+    ],
+    [
+     105.5100293,
+     21.2231585
+    ],
+    [
+     105.5093775,
+     21.2225413
+    ],
+    [
+     105.508843,
+     21.2230379
+    ]
+   ]
+  },
+  {
+   "id": "w/1586987451",
+   "name": "Nhà máy nước sạch Sông Hồng-ProconsWater",
+   "group": "Nhà máy",
+   "code": "09076",
+   "xy": [
+    105.507258,
+    21.212767
+   ],
+   "tags": {
+    "man_made": "water_works"
+   },
+   "shape": [
+    [
+     105.5090717,
+     21.2133444
+    ],
+    [
+     105.5067075,
+     21.2141891
+    ],
+    [
+     105.5061978,
+     21.2121897
+    ],
+    [
+     105.5069729,
+     21.2119983
+    ],
+    [
+     105.5090717,
+     21.2133444
+    ]
+   ]
+  }
+ ]
+}

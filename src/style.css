@@ -626,6 +626,10 @@ dialog::backdrop {
 #map .wemapgl-popup {
   z-index: 4;
 }
+/* Trên điện thoại, bảng đang mở phải nằm trên hộp thông tin của bản đồ. */
+aside.open {
+  z-index: 5;
+}
 .popup {
   max-height: 40vh;
   overflow: auto;

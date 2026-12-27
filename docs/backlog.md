@@ -19,6 +19,24 @@ Có thể thực hiện 03–06 độc lập sau 02. Mục 07 là đề xuất m
 
 Các mục đã đánh dấu áp dụng cho bộ dữ liệu mẫu đã xác minh với nguồn. [Báo cáo nghiệm thu](TEST-REPORT.md) ghi các giới hạn.
 
-- [ ] Xác nhận máy chủ nền OSM Bright của WeMap chấp nhận yêu cầu tại môi trường trình chiếu. Hiện dùng nền vector cục bộ với WeMap GL JS.
-- [ ] Thống nhất với giảng viên việc dùng 5 giá trị ngưỡng dưới và phạm vi mẫu doanh nghiệp.
+- [x] Xác nhận nền OSM Bright của WeMap tải được trên máy của nhóm (27/12/2026). Đạt 5/5 lượt bằng Chrome có cửa sổ. Lỗi 403 trước đây do WeMap từ chối trình duyệt chạy ẩn.
+- [ ] Chạy lại `npm run check:wemap` trên mạng của phòng thuyết trình.
+- [x] Thay 5 giá trị ngưỡng dưới bằng số chính xác theo yêu cầu của giảng viên (27/12/2026). Tổng 148 xã đúng bằng 4.022.638. Xem [quyết định](DECISIONS.md).
+- [ ] Tìm văn bản của tỉnh để xác nhận 5 số dân đang lấy từ VnExpress.
+- [ ] Thống nhất với giảng viên phạm vi mẫu doanh nghiệp.
 - [ ] Nếu cần danh bạ đầy đủ, bổ sung nguồn đăng ký kinh doanh có quyền sử dụng và kiểm tra địa chỉ thực địa.
+
+## Sau đợt làm ngày 27/12/2026
+
+- [x] Lọc PoI theo nhóm, PoI hình tròn và công ty hình vuông (module 04).
+- [x] Gom cụm công ty có số, lọc theo ngành, thêm trường trong hộp thông tin và CSV (module 06).
+- [x] Gợi ý địa điểm theo ngành (module 07).
+- [x] Quy trình nhập điểm từ bảng CSV và tải điểm mới từ OSM (module 08). Thêm 144 PoI và 10 công ty.
+- [x] Đo khả năng bổ sung tên đường từ OSM (module 03). Chỉ được 5 đoạn nên không dùng.
+- [ ] Lớp đường mất 1 đến 2 giây ở lần bật đầu, nên số lượt dưới 1 giây dao động 18 đến 20/20. Yêu cầu là 19/20.
+- [ ] Xem 60 đối tượng trong `data/import/osm-review-needed.csv`, điền `da_duyet` cho đối tượng đúng.
+- [ ] Đối chiếu tay 10 công ty ngẫu nhiên và ghi kết quả vào `docs/evidence/company-samples.csv`.
+- [ ] Xin danh sách công ty và nhập qua bảng. Hiện có 46 trên 18.817. Dữ liệu chưa có ngành nên danh sách lọc ngành chưa hiện trên app.
+- [ ] Bổ sung nhà thuốc, ngân hàng, phòng khám. OSM chỉ có 5 điểm mỗi loại.
+- [ ] Thống nhất trọng số và ngưỡng của phần gợi ý trong `src/config/industries.js`.
+- [ ] Xem điều khoản lưu kết quả của WeMap trước khi dùng `scripts/geocode.py`.
