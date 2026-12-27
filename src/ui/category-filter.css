@@ -1,0 +1,106 @@
+/* Lề trái 46px để thẳng hàng với tên lớp và ô chọn chỉ số dân số */
+.category-filter,
+.category-message {
+  margin: 0 0 7px 46px;
+  font-size: 13px;
+}
+.category-filter {
+  border: 1px solid #d9e2e6;
+  border-radius: 6px;
+}
+.category-summary {
+  padding: 7px 9px;
+  cursor: pointer;
+  border-radius: 6px;
+}
+.category-summary:hover,
+.category-active {
+  color: var(--accent);
+}
+.category-active {
+  font-weight: 600;
+}
+.category-summary:focus-visible,
+.category-row:focus-within,
+.category-actions button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+.category-body {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+.category-actions {
+  display: flex;
+  justify-content: space-between;
+  padding: 7px 9px 4px;
+}
+.category-actions button {
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 0;
+  border-radius: 4px;
+}
+/* Chiều cao cắt ngang giữa một dòng, để thấy là còn cuộn được */
+.category-list {
+  max-height: 232px;
+  overflow: auto;
+  padding: 0 4px 5px;
+}
+.category-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.category-row:hover {
+  background: #edf8f6;
+}
+.category-row input {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: #0a9686;
+  cursor: inherit;
+}
+.category-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.category-count {
+  margin-left: auto;
+  color: #5a7081;
+  font-size: 12px;
+}
+.category-message {
+  color: #a4451f;
+  line-height: 1.45;
+}
+.category-message:empty {
+  display: none;
+}
+.category-disabled .category-body {
+  opacity: 0.5;
+}
+.category-disabled .category-actions button,
+.category-disabled .category-row {
+  cursor: not-allowed;
+}
+@media (max-width: 780px) {
+  .category-list {
+    max-height: 250px;
+  }
+  .category-row {
+    padding: 8px 5px;
+  }
+  .category-actions button {
+    padding: 7px 0;
+  }
+}
