@@ -2,6 +2,7 @@ import { chromium, expect } from '@playwright/test'
 import { preview } from 'vite'
 import fs from 'node:fs'
 import { pathToFileURL } from 'node:url'
+import { fakeCompanies, samePlace } from '../tests/fake-companies.js'
 const server = await preview({ preview: { host: '127.0.0.1', port: 4367 } })
 const url = server.resolvedUrls.local[0]
 const screenshots = 'docs/evidence/'
@@ -60,6 +61,7 @@ try {
 
       await expect(p.locator('#roads')).toBeEnabled({ timeout: 35000 })
       await p.waitForTimeout(1200)
+      await expect(p.locator('#stats')).toContainText('4.022.638')
       await shot('province')
       await p.focus('#poi')
       await p.keyboard.press('Space')
@@ -107,6 +109,13 @@ try {
       await expect(p.locator('h1')).toHaveText('Phường Nông Trang')
       await search('viet tri')
       await expect(p.locator('h1')).toHaveText('Phường Việt Trì')
+      await search('08494')
+      await expect(p.locator('h1')).toHaveText('Xã Lâm Thao')
+      await expect(p.locator('.popup')).toContainText('31.321 người')
+      await expect(p.locator('.popup')).toContainText('Nguồn: VnExpress')
+      await expect(p.locator('.popup')).not.toContainText(/trên|ước tính/)
+      await search('viet tri')
+      await expect(p.locator('.popup')).toContainText('Đảng bộ tỉnh Phú Thọ')
       const dl = p.waitForEvent('download')
       await p.click('#export')
       expect((await dl).suggestedFilename()).toBe('PhuTho-07900.csv')
@@ -135,6 +144,56 @@ try {
       await p.waitForTimeout(1800)
       await shot('rural')
       await p.click('#restore')
+
+      // Lọc PoI theo nhóm. Điểm tìm thấy phải tự hiện dù nhóm đang ẩn.
+      const poiGroups = p.locator('#groups-poi')
+      await p.check('#poi')
+      await poiGroups.locator('summary').click()
+      await poiGroups.getByText('Bỏ tất cả').click()
+      await expect(poiGroups).toContainText('Không có điểm phù hợp')
+      await poiGroups.getByLabel(/^Trường học/).check()
+      await expect(poiGroups.locator('summary')).toContainText(/· 1\/\d+/)
+      await p.locator('body[data-idle="true"]').waitFor()
+      await p.waitForTimeout(500)
+      await shot('category')
+      await search('PHÚC YÊN PLAZA')
+      await expect(poiGroups.locator('summary')).toContainText(/· 2\/\d+/)
+      await expect(poiGroups.getByLabel(/^Bán lẻ/)).toBeChecked()
+      await p.click('#restore')
+      await expect(poiGroups.locator('summary')).toHaveText('Nhóm tiện ích')
+
+      // Gợi ý địa điểm theo ngành.
+      await p.click('.suggest-title')
+      await expect(p.locator('.suggest-list > li')).toHaveCount(10)
+      const first = p.locator('.suggest-list button').first()
+      await first.click()
+      await expect(first).toHaveAttribute('aria-expanded', 'true')
+      await expect(p.locator('.suggest-reason').first()).toContainText(
+        'đối thủ',
+      )
+      await expect(p.locator('.suggest-name').first()).toContainText(
+        await p.innerText('h1'),
+      )
+      await p.waitForTimeout(1100)
+      await shot('suggest')
+      const weight = (key, value) =>
+        p.locator('#suggest-weight-' + key).fill(String(value))
+      await weight('competition', 0)
+      await weight('support', 0)
+      await expect(p.locator('.suggest-reason').first()).toContainText(
+        'Đông dân hơn mọi xã',
+      )
+      await weight('population', 0)
+      await expect(p.locator('.suggest-message')).toContainText(
+        'ít nhất một tiêu chí',
+      )
+      await p.selectOption('#suggest-industry', 'nha-thuoc')
+      await expect(p.locator('.suggest-message')).toContainText('thiếu dữ liệu')
+      await p.click('#restore')
+      await expect(p.locator('#suggest-industry')).toHaveValue('tram-xang')
+      await expect(p.locator('.suggest-list > li')).toHaveCount(10)
+      await p.click('.suggest-title')
+
       await p.setViewportSize({ width: 390, height: 844 })
       await p.waitForTimeout(500)
       await p.click('#home')
@@ -149,6 +208,24 @@ try {
       expect(await p.evaluate(() => document.documentElement.scrollWidth)).toBe(
         390,
       )
+      // Bấm một xã được gợi ý: hộp thông tin không được đè lên bảng.
+      await p.click('.suggest-title')
+      const pick = p.locator('.suggest-list button').first()
+      await pick.click()
+      await p.waitForTimeout(1100)
+      await pick.scrollIntoViewIfNeeded()
+      await shot('mobile-suggest')
+      const covered = await p.evaluate(() => {
+        const r = document.querySelector('.popup').getBoundingClientRect()
+        const x = Math.max(r.left, 0) + 5
+        const y = r.top + 5
+        const inPanel = x < document.querySelector('aside').clientWidth
+        return (
+          inPanel && !document.elementFromPoint(x, y).closest('aside, header')
+        )
+      })
+      expect(covered).toBe(false)
+      await p.click('.suggest-title')
       await p.click('#info')
       await expect(p.locator('dialog')).toBeVisible()
       await p.click('#close')
@@ -169,12 +246,84 @@ try {
       ])
         await expect(p.locator('#state-' + k)).toContainText(v)
       await expect(p.locator('#notice')).toBeVisible()
+      // Máy chủ WeMap không trả lời: sau 4,5 giây phải tự chuyển sang nền cục bộ.
+      if (key) {
+        const slow = await browser.newPage()
+        slow.on('pageerror', (e) => errors.push(e.name))
+        let held = 0
+        await slow.route(/wemap\.asia/, () => {
+          held++
+        })
+        await slow.goto(url, { waitUntil: 'domcontentloaded' })
+        await slow.locator('body[data-drawn]').waitFor({ timeout: 18000 })
+        const drawn = await slow.getAttribute('body', 'data-drawn')
+        expect(held).toBeGreaterThan(0)
+        expect(Number(drawn)).toBeGreaterThan(4500)
+        await expect(slow.locator('#baseStatus')).toContainText('cục bộ')
+        await expect(slow.locator('#notice')).toBeVisible()
+        await expect(slow.locator('#notice button')).toBeVisible()
+        console.log('WeMap không trả lời, vẽ nền cục bộ sau', drawn, 'ms')
+        await slow.close()
+      }
+      // Gom cụm công ty với 5.000 điểm giả.
+      const many = await browser.newPage({
+        viewport: { width: 1366, height: 768 },
+      })
+      many.on('pageerror', (e) => errors.push(e.name))
+      const wards = JSON.parse(
+        fs.readFileSync('public/data/phu-tho/communes.geojson', 'utf8'),
+      )
+      await many.route('**/companies.geojson', (r) =>
+        r.fulfill({ json: fakeCompanies(wards) }),
+      )
+      await many.route(/wemap\.asia/, (r) => r.abort())
+      await many.goto(url, { waitUntil: 'domcontentloaded' })
+      await many.locator('body[data-ready]').waitFor({ timeout: 18000 })
+      await expect(many.locator('#state-biz')).toContainText('5.000')
+      // Lớp đường đang tải sẽ làm bản đồ vẽ lại chậm.
+      await expect(many.locator('#roads')).toBeEnabled({ timeout: 35000 })
+      await many.check('#biz')
+      await many.waitForTimeout(1500)
+      await many.screenshot({ path: screenshots + channel + '-cluster.png' })
+      const industries = many.locator('#groups-biz')
+      await industries.locator('summary').click()
+      await expect(industries).toContainText('Chưa rõ ngành')
+      await industries.getByLabel(/^Cơ khí/).uncheck()
+      await expect(industries.locator('summary')).toContainText('· 2/3')
+      await many.click('#restore')
+      await many.fill('.search input', 'Công ty thử 1')
+      await many.press('.search input', 'Enter')
+      await many.waitForTimeout(1500)
+      await expect(many.locator('.popup')).toContainText(
+        'Vị trí chung của khu công nghiệp',
+      )
+      await expect(many.locator('.popup')).toContainText('example.com')
+      const box = await many.locator('article').boundingBox()
+      const center = [box.x + box.width / 2, box.y + box.height / 2]
+      const choices = many.locator('.popup [data-point]')
+      // Mức 15: các điểm chồng nhau. Mức 14: cụm không thể tách.
+      await many.mouse.click(...center)
+      await expect(choices).toHaveCount(samePlace)
+      await many.click('#minus')
+      await many.waitForTimeout(900)
+      await many.mouse.move(center[0] + 1, center[1])
+      await expect(many.locator('#tip')).toContainText('công ty')
+      await many.locator('#map button[class*="popup-close"]').click()
+      await many.mouse.click(...center)
+      await expect(choices).toHaveCount(samePlace)
+      await choices.nth(3).click()
+      await expect(many.locator('.popup')).toContainText('Chưa xác minh')
+      await many.close()
+
       await p.context().setOffline(true)
       await p.goto(pathToFileURL('PhuTho.html').href)
       await ready()
       await expect(p.locator('#roads')).toBeEnabled({ timeout: 35000 })
       await p.waitForTimeout(2000)
       await shot('offline')
+      await p.check('#biz')
+      await p.waitForTimeout(700)
+      await shot('offline-cluster')
       expect(errors).toEqual([])
       console.log('PASS', channel, browser.version())
     } finally {

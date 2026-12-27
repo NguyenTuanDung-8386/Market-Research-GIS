@@ -1,0 +1,2 @@
+﻿ma,loai,ten,nhom,dia_chi,dia_chi_cu,kinh_do,vi_do,do_chinh_xac,nganh,nganh_khac,ma_so_thue,tinh_trang,nguon,nguon_url,ngay_lay,nguoi_nhap,da_duyet,ly_do
+vi-du-xoa-dong-nay,cong_ty,"DÒNG VÍ DỤ, tự bỏ qua khi nhập",Doanh nghiệp,"Số nhà, đường, xã theo nguồn",Địa chỉ cũ nếu có,,,so_nha,Ngành ghi trong nguồn,Ngành phụ 1; Ngành phụ 2,,chua_xac_minh,Tên nguồn,https://example.com/trang-nguon,2026-12-27,Tên người nhập,,

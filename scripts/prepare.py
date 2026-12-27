@@ -1,16 +1,23 @@
-"""Rebuild six layers from the reviewed Phu Tho snapshot. Requires shapely 2.x."""
-import json, re, unicodedata, zipfile
+"""Rebuild six layers from the reviewed Phu Tho snapshot, new OSM points and imported points. Requires shapely 2.x.
+
+Usage: python scripts/prepare.py [output folder, default public/data/phu-tho]
+"""
+import json, re, sys, unicodedata, zipfile
 
 from pathlib import Path
 import shapely as sh
 from shapely.geometry import shape, mapping
+import points_lib as lib
 
-out = Path('public/data/phu-tho')
+out = Path(sys.argv[1] if len(sys.argv)>1 else 'public/data/phu-tho')
 out.mkdir(parents=True,exist_ok=True)
 z = zipfile.ZipFile('data/snapshot.zip')
 official = json.loads(Path('data/official.json').read_text('utf8'))
 src = json.loads(z.read('areas.json'))['wards']['features']
-points = json.loads(z.read('points.json'))
+categories = json.loads(Path('data/category-map.json').read_text('utf8'))
+added = lib.read_osm_points()
+# Stops when an id appears twice across the three sources.
+points = lib.merge_points(json.loads(z.read('points.json')),added,json.loads(Path('data/imported.json').read_text('utf8')))
 def save(name, items):
     data = dict(type='FeatureCollection',features=items)
     (out/(name+'.geojson')).write_text(json.dumps(data,ensure_ascii=False,separators=(',',':'))+'\n','utf8')
@@ -19,7 +26,7 @@ def feature(geom, **props):
 def norm(name):
     return re.sub('[^a-zđ]','',unicodedata.normalize('NFD',name.lower()))
 
-osm=json.loads(Path('data/osm-review.json').read_text('utf8'))
+osm=json.loads(Path('data/osm-review.json').read_text('utf8'))|{p['id']:p['tags'] for p in added}
 people = {}
 for line in re.split(r'(?<!\d)\d+\s*\.\s*(?=[XPxp])',z.read('population.txt').decode()):
     if not line.strip(): continue
@@ -28,6 +35,8 @@ for line in re.split(r'(?<!\d)\d+\s*\.\s*(?=[XPxp])',z.read('population.txt').de
     people[norm(line.split(':')[0])] = (int(m[1].replace('.','')), 'trên' if 'trên' in line.lower().split('dân số')[-1] else '')
 assert len(official)==len(src)==len(people)==148
 assert sum(v.startswith('Phường ') for v in official.values())==15
+# Exact figures for communes that the portal gives only as lower bounds. Each entry records its own source.
+corrections=json.loads(Path('data/population-corrections.json').read_text('utf8'))
 wards, pop, geo = [], [], {}
 for f in src:
     a=f['properties']
@@ -36,12 +45,20 @@ for f in src:
     assert norm(name)==norm(a['fullName']), (name,a['fullName'])
     n,q=people[norm(name)]
     assert (n,q)==(a['pop'],a['qual'])
+    extra={}
+    if code in corrections:
+        fix=corrections.pop(code)
+        original=(q+' '+f'{n:,}'.replace(',','.')).strip()
+        assert (fix['name'],fix['original'])==(name,original), (code,name,original)
+        n,q=fix['population'],''
+        extra=dict(source=fix['source'])
     g=shape(f['geometry'])
     assert g.is_valid and code not in geo
     geo[code]=g
     center=list(g.representative_point().coords[0])
     wards.append(feature(f['geometry'],province_id='25',commune_id=code,name=name,area_km2=a['areaKm2'],center=center))
-    pop.append(feature(f['geometry'],commune_id=code,population=n,year=2025,is_estimate=bool(q),qualifier=q))
+    pop.append(feature(f['geometry'],commune_id=code,population=n,year=2025,is_estimate=bool(q),qualifier=q,**extra))
+assert not corrections, corrections.keys()
 region=sh.union_all(list(geo.values()))
 assert region.is_valid
 sh.prepare(region)
@@ -50,8 +67,12 @@ for p in points:
     code=p['code']
     pt=sh.Point(p['xy'])
     assert region.contains(pt) and geo[code].contains(pt)
-    common=dict(id=p['id'],name=p['name'],category=p['group'],commune_id=code)
-    if p['group'] in ('Doanh nghiệp','Nhà máy'):
+    if p['id'][0]=='m':
+        (biz if p['group'] in categories['groups']['cong_ty'] else poi).append(feature(mapping(pt),**lib.properties(p,official[code])))
+        continue
+    group=lib.regroup(p['group'],osm[p['id']],categories)
+    common=dict(id=p['id'],name=p['name'],category=group,commune_id=code)
+    if group in ('Doanh nghiệp','Nhà máy'):
         tags=osm[p['id']]
         street=tags.get('addr:street','')
         # Do not use company names or legacy full addresses recorded in addr:street.
@@ -67,7 +88,7 @@ save('communes',wards)
 save('population',pop)
 save('companies',biz)
 save('pois',poi)
-print(len(geo),len(poi),len(biz),sum(p[0] for p in people.values()),flush=True)
+print(len(geo),len(poi),len(biz),sum(f['properties']['population'] for f in pop),flush=True)
 roads=[]
 # Reclip segments affected by simplification and rounding, just inside the boundary.
 inner=region.buffer(-1e-8)
