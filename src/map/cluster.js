@@ -29,21 +29,30 @@ function drawBadge(count, color) {
   return ctx.getImageData(0, 0, canvas.width, canvas.height)
 }
 
-export function addClusterLayer(map, { kind, color }) {
-  const id = kind + '-cluster'
-  const prefix = id + '-'
+const imagePrefix = (kind) => kind + '-cluster-'
+
+// Vẽ ảnh số khi bản đồ cần tới. Chỉ gọi một lần, vẫn đúng sau khi đổi kiểu nền.
+export function drawClusterImages(map, { kind, color }) {
+  const prefix = imagePrefix(kind)
   map.on('styleimagemissing', (e) => {
     if (!e.id.startsWith(prefix) || map.hasImage(e.id)) return
     const count = Number(e.id.slice(prefix.length))
     map.addImage(e.id, drawBadge(count, color), { pixelRatio: PIXEL_RATIO })
   })
+}
+
+export function addClusterLayer(map, { kind }) {
   map.addLayer({
-    id,
+    id: kind + '-cluster',
     source: kind,
     type: 'symbol',
     filter: ['has', 'point_count'],
     layout: {
-      'icon-image': ['concat', prefix, ['to-string', ['get', 'point_count']]],
+      'icon-image': [
+        'concat',
+        imagePrefix(kind),
+        ['to-string', ['get', 'point_count']],
+      ],
       'icon-allow-overlap': true,
       'icon-ignore-placement': true,
       'icon-padding': 0,

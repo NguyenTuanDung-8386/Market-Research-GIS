@@ -344,6 +344,8 @@ try {
       await ready()
       await expect(p.locator('#roads')).toBeEnabled({ timeout: 35000 })
       await p.waitForTimeout(2000)
+      // Không có khóa thì không có bộ chọn kiểu nền.
+      await expect(p.locator('.we-style-selector-container')).toHaveCount(0)
       await shot('offline')
       await p.check('#biz')
       await p.waitForTimeout(700)

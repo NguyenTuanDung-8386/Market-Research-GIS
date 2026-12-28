@@ -3,83 +3,83 @@
   "times": [
     {
       "id": "province",
-      "ms": 62
+      "ms": 58
     },
     {
       "id": "province",
-      "ms": 165
+      "ms": 282
     },
     {
       "id": "wards",
+      "ms": 152
+    },
+    {
+      "id": "wards",
+      "ms": 253
+    },
+    {
+      "id": "pop",
+      "ms": 467
+    },
+    {
+      "id": "pop",
+      "ms": 394
+    },
+    {
+      "id": "roads",
+      "ms": 1567
+    },
+    {
+      "id": "roads",
+      "ms": 381
+    },
+    {
+      "id": "poi",
+      "ms": 66
+    },
+    {
+      "id": "poi",
+      "ms": 89
+    },
+    {
+      "id": "biz",
+      "ms": 488
+    },
+    {
+      "id": "biz",
+      "ms": 138
+    },
+    {
+      "id": "pop",
+      "ms": 475
+    },
+    {
+      "id": "pop",
+      "ms": 398
+    },
+    {
+      "id": "wards",
+      "ms": 159
+    },
+    {
+      "id": "wards",
+      "ms": 140
+    },
+    {
+      "id": "poi",
       "ms": 128
     },
     {
-      "id": "wards",
-      "ms": 258
-    },
-    {
-      "id": "pop",
-      "ms": 457
-    },
-    {
-      "id": "pop",
-      "ms": 857
+      "id": "poi",
+      "ms": 82
     },
     {
       "id": "roads",
-      "ms": 917
+      "ms": 981
     },
     {
       "id": "roads",
-      "ms": 842
-    },
-    {
-      "id": "poi",
-      "ms": 142
-    },
-    {
-      "id": "poi",
-      "ms": 96
-    },
-    {
-      "id": "biz",
-      "ms": 444
-    },
-    {
-      "id": "biz",
-      "ms": 130
-    },
-    {
-      "id": "pop",
       "ms": 380
-    },
-    {
-      "id": "pop",
-      "ms": 365
-    },
-    {
-      "id": "wards",
-      "ms": 247
-    },
-    {
-      "id": "wards",
-      "ms": 144
-    },
-    {
-      "id": "poi",
-      "ms": 109
-    },
-    {
-      "id": "poi",
-      "ms": 80
-    },
-    {
-      "id": "roads",
-      "ms": 1013
-    },
-    {
-      "id": "roads",
-      "ms": 864
     }
   ]
 }

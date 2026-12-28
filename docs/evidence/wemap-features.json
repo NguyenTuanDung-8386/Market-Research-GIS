@@ -1,0 +1,21 @@
+{
+  "version": "159.0.8154.113",
+  "styles": [
+    {
+      "id": "osm-bright",
+      "ms": 18
+    },
+    {
+      "id": "osm-liberty",
+      "ms": 2650
+    },
+    {
+      "id": "tomtom",
+      "ms": 1001
+    },
+    {
+      "id": "tomtom-night",
+      "ms": 879
+    }
+  ]
+}

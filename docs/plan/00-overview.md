@@ -6,7 +6,7 @@ Dành cho thành viên nhóm sẽ viết mã. Đọc file này trước, sau đ�
 
 | Module | Tình trạng | Việc còn lại | Plan |
 |---|---|---|---|
-| 01 Bản đồ nền | **Đã xong** (27/12/2026) | Thử lại trên mạng phòng thuyết trình | [01](01-base-map-module-plan.md) |
+| 01 Bản đồ nền | **Đã xong** (27/12/2026), thêm đổi kiểu nền (28/12/2026) | Thử lại trên mạng phòng thuyết trình | [01](01-base-map-module-plan.md) |
 | 02 Địa giới | **Đã xong** | Không | Không cần plan |
 | 03 Đường phố | Đã đo, dừng theo plan (27/12/2026) | Tiêu chí tên đường chưa đạt do nguồn OSM không có thêm tên | [03](03-road-module-plan.md) |
 | 04 PoI | Chức năng đã xong (27/12/2026), thêm tô màu theo nhóm (28/12/2026) | Chốt mục tiêu độ phủ, thêm nhà thuốc, ngân hàng, phòng khám | [04](04-poi-module-plan.md) |
@@ -57,7 +57,7 @@ src/main.js                   nối dữ liệu với giao diện
 |---|---|---|
 | `GET ./data/phu-tho/{province,communes,population,roads,pois,companies}.geojson` | Sáu lớp dữ liệu | Chỉ khóa lớp bị lỗi |
 | `GET ./context.json` | Đường nét tỉnh lân cận của nền cục bộ | Bỏ qua |
-| `apis.wemap.asia/v2/styles/osm-bright/style.json` và các tệp liên quan | Nền WeMap, do SDK tự gọi | Chuyển sang nền cục bộ |
+| `apis.wemap.asia/v2/styles/{osm-bright,osm-liberty,tomtom,tomtom-night}/style.json` và các tệp liên quan | Nền WeMap, do SDK tự gọi | Quay về kiểu trước, hoặc chuyển sang nền cục bộ |
 | `apis.wemap.asia/v2/geocode-2/search` | Đổi địa chỉ thành tọa độ. **Chỉ script gọi, app không gọi** | Dòng đó vào danh sách rà soát |
 
 ### Schema dữ liệu
