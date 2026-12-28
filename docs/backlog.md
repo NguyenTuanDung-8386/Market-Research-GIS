@@ -50,3 +50,11 @@ Các mục đã đánh dấu áp dụng cho bộ dữ liệu mẫu đã xác min
 - [ ] Chạy lại `npm run check:features` trên mạng của phòng thuyết trình.
 - [ ] Thử nút "Vị trí của tôi" trên điện thoại thật. Cần mở web bằng https.
 - [ ] Nếu đưa web lên mạng, hỏi WeMap cách giới hạn khóa theo tên miền, vì khóa nhìn thấy được trong trình duyệt.
+
+## Theo tài liệu đề xuất cải thiện ngày 28/12/2026
+
+- [x] Lớp khu công nghiệp: ranh, diện tích, xã (việc 3).
+- [ ] Số lao động và danh sách doanh nghiệp từng khu, xin Ban Quản lý các khu công nghiệp tỉnh (việc 3, 6).
+- [ ] Lọc xã theo tối đa 3 điều kiện, chặn nhóm có dưới 20 điểm. Tìm xã tương đồng (việc 18, 16).
+- [ ] Vùng bán kính 1, 3, 5 km, dân số ghi rõ là ước tính (việc 9).
+- [ ] Thẻ kết luận và báo cáo một trang A4. Không so với trung vị vì trung vị đối thủ đang bằng 0 (việc 10, 11).

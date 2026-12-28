@@ -9,6 +9,7 @@ for (const k of [
   'companies',
   'pois',
   'roads',
+  'industrial',
   'context',
 ]) {
   embedded[k] = gzipSync(

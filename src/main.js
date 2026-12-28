@@ -30,6 +30,7 @@ import {
   Shapes,
   MapPinned,
   UsersRound,
+  Factory,
 } from 'lucide'
 const icons = {
   Menu,
@@ -55,6 +56,7 @@ const icons = {
   Shapes,
   MapPinned,
   UsersRound,
+  Factory,
 }
 const $ = (s) => document.querySelector(s),
   fmt = (n) => (n == null ? '—' : n.toLocaleString('vi-VN'))
@@ -75,6 +77,7 @@ import {
   statusLabel,
 } from './data/company.js'
 import { countByGroup, visiblePoints } from './data/filter.js'
+import { industrialLayer, parkDetails, parksIn } from './data/industrial.js'
 import { sourceLink } from './data/source.js'
 import { addStyleSelector, baseStyles, styleName } from './map/base-style.js'
 import {
@@ -107,7 +110,9 @@ let selected = null,
   ready = false,
   labels = [],
   popup
-$('#layers').innerHTML = layers
+// Sáu lớp theo đề, cộng lớp bổ sung.
+const allLayers = [...layers, industrialLayer]
+$('#layers').innerHTML = allLayers
   .map(
     ({ key: id, name, icon: ic, color }) =>
       '<label class="row"><span class="icon" style="--c:' +
@@ -137,7 +142,7 @@ function state({ key, on }, count) {
 }
 const data = {}
 await Promise.all(
-  layers
+  allLayers
     .filter((l) => l.id !== 'roads')
     .map(async (l) => {
       data[l.key] = await readLayer(l)
@@ -482,6 +487,18 @@ function installLayers() {
     paint: { 'line-color': 'white', 'line-width': 1.1 },
   })
   add('border', region, 'line', { 'line-color': '#095c5b', 'line-width': 2.3 })
+  if (data.industrial) {
+    add('industrial', data.industrial, 'fill', {
+      'fill-color': industrialLayer.color,
+      'fill-opacity': 0.7,
+    })
+    map.addLayer({
+      id: 'industrial-line',
+      source: 'industrial',
+      type: 'line',
+      paint: { 'line-color': industrialLayer.color, 'line-width': 2 },
+    })
+  }
   map.addLayer({
     id: 'hover',
     source: 'areas',
@@ -631,6 +648,8 @@ function update() {
     ['poi', 'poi'],
     ['biz', 'biz'],
     ['biz-cluster', 'biz'],
+    ['industrial', 'industrial'],
+    ['industrial-line', 'industrial'],
   ])
     visible(id, enabled(key))
   const pop = enabled('pop'),
@@ -676,6 +695,10 @@ function update() {
   if (street)
     symbols.push(
       symbol('#ce7416', '━', 'Trục chính · Nhánh từ z9 · Ngõ từ z12', true),
+    )
+  if (enabled('industrial'))
+    symbols.push(
+      symbol(industrialLayer.color, '▰', 'Khu, cụm công nghiệp', true),
     )
   $('#symbols').innerHTML = symbols.join('')
   $('.legend').hidden = !pop && !symbols.length
@@ -861,6 +884,7 @@ function choose(a, zoom = true, xy = a.center) {
     a.pop == null
       ? 'Chưa có số liệu'
       : a.qual + ' ' + fmt(a.pop) + ' người' + (a.qual ? ' (ước tính)' : '')
+  const parks = parksIn(data.industrial?.features, a.code)
   show(
     xy,
     '<b>' +
@@ -879,7 +903,9 @@ function choose(a, zoom = true, xy = a.center) {
       fmt(a.poi) +
       ' POI · ' +
       fmt(a.biz) +
-      ' điểm DN/NM<button id="streetView">Xem đường phố →</button>',
+      ' điểm DN/NM' +
+      parks.map((p) => '<br>' + esc(p.name)).join('') +
+      '<button id="streetView">Xem đường phố →</button>',
   )
   $('#streetView').onclick = () => {
     if ($('#roads').disabled) {
@@ -977,7 +1003,7 @@ function hit(e) {
     'biz-cluster',
     'poi',
     'biz',
-    ...[...ROUTE_LAYERS, 'road0', 'road1', 'road2'].filter((id) =>
+    ...[...ROUTE_LAYERS, 'road0', 'road1', 'road2', 'industrial'].filter((id) =>
       map.getLayer(id),
     ),
   ]
@@ -1014,6 +1040,27 @@ map.on('click', (e) => {
         '</b><br>' +
         esc(road.properties.road_type),
     )
+  const parkHit = hits.find((f) => f.layer.id === 'industrial')
+  if (parkHit) {
+    const park = data.industrial.features.find(
+      (f) => f.properties.id === parkHit.properties.id,
+    ).properties
+    const { href, label } = sourceLink(park)
+    return show(
+      e.lngLat,
+      '<b>' +
+        esc(park.name) +
+        '</b><br>' +
+        parkDetails(park, (code) => byCode.get(code)?.fullName || code)
+          .map(esc)
+          .join('<br>') +
+        '<br><a target="_blank" rel="noopener" href="' +
+        href +
+        '">' +
+        esc(label) +
+        '</a>',
+    )
+  }
   if (hits.some((f) => f.layer.id === 'border'))
     return show(e.lngLat, '<b>Tỉnh Phú Thọ · 25</b>')
   const area = byCode.get(hits[0]?.properties.code)
@@ -1055,7 +1102,11 @@ function hover(e) {
         esc(f.properties.road_type)
       : cluster
         ? fmt(cluster) + ' công ty, bấm để xem'
-        : esc(points[f.properties.i]?.name || 'Phú Thọ · 25')
+        : esc(
+            f.layer.id === 'industrial'
+              ? f.properties.name
+              : points[f.properties.i]?.name || 'Phú Thọ · 25',
+          )
   tip.hidden = false
   tip.style.left =
     Math.max(
@@ -1076,7 +1127,7 @@ $('#layers').onchange = (e) => {
 }
 $('#restore').onclick = () => {
   $('#only').checked = false
-  for (const { key, on } of layers)
+  for (const { key, on } of allLayers)
     $('#' + key).checked = !!on && !$('#' + key).disabled
   metric = $('#metric').value = 'pop'
   suggestPanel.reset()

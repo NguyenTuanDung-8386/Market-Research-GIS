@@ -118,3 +118,12 @@ Chỉ ghi lý do và quyết định, không chép mã. Quyết định mới th
 - Quyết định: Người ở ngoài tỉnh chỉ nhận thông báo, bản đồ đứng yên. Vị trí đó vẫn dùng được làm điểm đi.
 - Lý do: Không dùng `GeolocateControl` vì nó kéo bản đồ ra khỏi tỉnh. Máy tính không có GPS có thể lệch vài km, nên phải ghi sai số để người dùng tự đánh giá.
 - File liên quan: `src/map/my-location.js`, `src/main.js`, `index.html`
+
+## Lớp khu công nghiệp là lớp bổ sung, chưa có số lao động
+
+- Bối cảnh: Nhóm chọn người dùng chính là người mở quán ăn cho công nhân. Dân số chỉ cho biết nơi ở, không cho biết nơi làm việc.
+- Quyết định: Thêm ranh 13 khu và 4 cụm công nghiệp có tên trên OSM, tắt sẵn. Số lao động ghi "Chưa có", không ước lượng. Phần khu nằm trong một xã dưới 5% diện tích khu thì không gán cho xã đó.
+- Quyết định: Chưa đưa khu công nghiệp vào điểm gợi ý địa điểm.
+- Lý do: Ranh xã là bản giản lược nên phần lấn nhỏ có thể là sai số. Chưa biết số lao động và chưa chốt trọng số thì đưa vào điểm là thiếu căn cứ.
+- Giới hạn: OSM có thể thiếu khu. Diện tích đo từ ranh OSM, không phải diện tích quy hoạch.
+- File liên quan: `scripts/industrial.py`, `src/data/industrial.js`, `src/main.js`

@@ -23,7 +23,7 @@ fs.mkdirSync(screenshots, { recursive: true })
 // Khung chú giải chứa đủ ký hiệu và không đè lên các khung khác.
 async function checkLegendBox(p) {
   const symbols = p.locator('#symbols')
-  for (const text of ['Dịch vụ', 'Doanh nghiệp', 'Trục chính'])
+  for (const text of ['Dịch vụ', 'Doanh nghiệp', 'Trục chính', 'cụm công'])
     await expect(symbols).toContainText(text)
   const box = await p.evaluate(() => {
     const rect = (s) => document.querySelector(s).getBoundingClientRect()
@@ -56,11 +56,13 @@ async function checkLegend(p) {
   const legend = p.locator('.legend')
   await p.check('#roads')
   await p.check('#biz')
+  await p.check('#industrial')
   await checkLegendBox(p)
   await p.uncheck('#pop')
   await expect(p.locator('#popLegend')).toBeHidden()
   await expect(p.locator('#symbols')).toBeVisible()
-  for (const id of ['#roads', '#biz', '#poi']) await p.uncheck(id)
+  for (const id of ['#roads', '#biz', '#poi', '#industrial'])
+    await p.uncheck(id)
   await expect(legend).toBeHidden()
   for (const id of ['#pop', '#poi', '#roads', '#biz']) await p.check(id)
   await expect(legend).toBeVisible()
@@ -174,6 +176,33 @@ try {
       await expect(p.locator('.popup')).toContainText('31.321 người')
       await expect(p.locator('.popup')).toContainText('Nguồn: VnExpress')
       await expect(p.locator('.popup')).not.toContainText(/trên|ước tính/)
+      // Lớp khu công nghiệp: tắt sẵn, bấm vào khu thì hiện thông tin.
+      await expect(p.locator('#industrial')).not.toBeChecked()
+      await search('08935')
+      await expect(p.locator('.popup')).toContainText('Khu công nghiệp Bình X')
+      await p.check('#industrial')
+      await p.locator('body[data-idle="true"]').waitFor()
+      await expect(p.locator('#symbols')).toContainText('Khu, cụm công nghiệp')
+      await p.waitForTimeout(500)
+      await shot('industrial')
+      const canvas = await p
+        .locator('.wemapgl-canvas, .mapboxgl-canvas, canvas')
+        .first()
+        .boundingBox()
+      let opened = false
+      for (let i = 1; i < 12 && !opened; i++)
+        for (let j = 1; j < 12 && !opened; j++) {
+          const at = [(canvas.width * i) / 12, (canvas.height * j) / 12]
+          await p.mouse.move(canvas.x + at[0], canvas.y + at[1])
+          if (!(await p.locator('#tip').textContent()).startsWith('Khu công'))
+            continue
+          await p.mouse.click(canvas.x + at[0], canvas.y + at[1])
+          opened = true
+        }
+      expect(opened).toBe(true)
+      await expect(p.locator('.popup')).toContainText('Chưa có số lao động')
+      await shot('industrial-popup')
+      await p.uncheck('#industrial')
       await search('viet tri')
       await expect(p.locator('.popup')).toContainText('Đảng bộ tỉnh Phú Thọ')
       const dl = p.waitForEvent('download')
@@ -277,7 +306,7 @@ try {
       await shot('mobile')
       const switchLayers = (on) =>
         p.evaluate((on) => {
-          for (const id of ['roads', 'poi', 'biz']) {
+          for (const id of ['roads', 'poi', 'biz', 'industrial']) {
             const input = document.getElementById(id)
             if (input.checked !== on) input.click()
           }
