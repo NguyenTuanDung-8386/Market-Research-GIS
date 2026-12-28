@@ -9,3 +9,4 @@ pois,phu-tho,https://download.geofabrik.de/asia/vietnam.html,ODbL-1.0,2026-12-14
 companies,phu-tho,https://download.geofabrik.de/asia/vietnam.html,ODbL-1.0,2026-12-14,2026-12-15,scripts/prepare.py,OpenStreetMap contributors vietnam-261214.osm.pbf
 osm-review,phu-tho,https://api.openstreetmap.org/api/0.6/,ODbL-1.0,2026-12-22,2026-12-22,scripts/osm-check.py,OSM identifiers names locations and street information
 osm-points,phu-tho,https://overpass-api.de/api/interpreter,ODbL-1.0,2026-12-27,2026-12-27,scripts/osm_fetch.py,OpenStreetMap contributors. 144 POIs and 10 companies added after the snapshot
+industrial,phu-tho,https://overpass-api.de/api/interpreter,ODbL-1.0,2026-12-27,2026-12-27,scripts/industrial.py,OpenStreetMap contributors. 13 industrial parks and 4 clusters with a mapped name. Area measured from the mapped outline. No worker counts

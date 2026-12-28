@@ -12,6 +12,7 @@ Mỗi tệp là GeoJSON FeatureCollection WGS84, thứ tự [kinh độ, vĩ đ�
 | pois.geojson | Point | id, name, category, commune_id. Điểm nhập tay có thêm source_url, retrieved_at, precision, status |
 | population.geojson | Polygon hoặc MultiPolygon từ communes | commune_id, population, year, is_estimate, source (không bắt buộc, chỉ có khi xã dùng nguồn khác Cổng thông tin tỉnh) |
 | companies.geojson | Point | id, name, address, commune_id, coordinate_source. Điểm nhập tay có thêm các trường như PoI, cùng industry, industry_other, old_address |
+| industrial.geojson | Polygon hoặc MultiPolygon | id, name, kind, area_ha, commune_ids, workers (null khi chưa có nguồn), retrieved_at. Lớp bổ sung, tạo bằng `python scripts/industrial.py` sau khi chạy osm_fetch.py |
 
 Ghi nguồn trong sources.csv. Không gán 0 cho dân số chưa biết. Để xã thiếu số liệu ngoài lớp dân số và liệt kê trong báo cáo. Không dùng tâm xã làm vị trí doanh nghiệp.
 
