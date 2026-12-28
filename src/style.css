@@ -596,7 +596,6 @@ dialog::backdrop {
 .search {
   z-index: 2;
 }
-#symbols,
 #notice {
   position: absolute;
   left: 22px;
@@ -606,12 +605,28 @@ dialog::backdrop {
   font-size: 12px;
   max-width: 72%;
 }
+/* Ký hiệu của các lớp đang bật, nằm dưới thang màu dân số */
 #symbols {
-  bottom: 136px;
-  pointer-events: none;
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 5px 14px;
+  font-size: 12px;
+  line-height: 1.35;
 }
 #symbols:empty {
   display: none;
+}
+#symbols .wide {
+  grid-column: 1 / -1;
+}
+#popLegend:not([hidden]) + #symbols {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+/* Màn hình nhỏ: bảng xếp hạng đang mở nằm trên khung chú giải. */
+.rank.expanded {
+  z-index: 3;
 }
 #notice {
   top: 80px;
@@ -636,11 +651,6 @@ aside.open {
   overflow-wrap: anywhere;
 }
 @media (max-width: 780px) {
-  #symbols {
-    left: 10px;
-    bottom: 120px;
-    max-width: 65%;
-  }
   #notice {
     left: 10px;
     top: 65px;

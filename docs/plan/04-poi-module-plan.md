@@ -112,7 +112,7 @@ Không thêm trường riêng. Dùng các trường của [plan 08](08-data-pipe
 | POI-F04-EC3 | e2e | Xã không có điểm: bảng ghi 0 kèm chú thích "điểm ghi nhận" |
 | POI-F02 | e2e | Hai điểm chồng nhau vẫn hiện danh sách |
 | POI-F05-AC1, EC1 | Unit | Mọi nhóm trong `pois.geojson` có họ màu; nhóm lạ nhận màu xám |
-| POI-F05-AC2, AC3 | e2e | Chú giải đủ sáu họ; mỗi dòng trong danh sách có chấm đúng màu |
+| POI-F05-AC2, AC3 | e2e | Chú giải đủ sáu họ, không đè lên các khung khác ở hai cỡ màn hình; mỗi dòng trong danh sách có chấm đúng màu |
 | POI-F05-AC4 | Unit, e2e | Màu lấy theo tên nhóm, không theo thứ tự trong danh sách |
 | POI-F05-EC2 | Công cụ | Đo khoảng cách màu của mọi cặp, kể cả khi mô phỏng mù màu |
 | Hiệu năng | e2e | 19/20 lượt bật tắt lớp dưới 1 giây |
@@ -135,7 +135,7 @@ Mười lăm màu thì không ai phân biệt được, nên gộp thành sáu h
 | `src/config/poi-groups.js` | Tạo | Họ màu, tra màu theo nhóm, biểu thức `match` |
 | `src/map/points.js` | Sửa | Mỗi điểm mang thêm `group` để biểu thức đọc |
 | `src/ui/category-filter.js`, `.css` | Sửa | Tham số `colorOf`, chấm màu cạnh tên nhóm |
-| `src/main.js`, `src/style.css` | Sửa | Truyền màu, chú giải sáu họ |
+| `src/main.js`, `src/style.css`, `index.html` | Sửa | Truyền màu, chú giải sáu họ. Chú giải nằm trong khung "Quy mô dân số", xếp hai cột, để không che ngang bản đồ |
 | `tests/poi-groups.test.js` | Tạo | Unit test |
 
 Vẫn dùng lớp `circle` có sẵn, vì vẽ bằng ảnh đã đo là chậm hơn.

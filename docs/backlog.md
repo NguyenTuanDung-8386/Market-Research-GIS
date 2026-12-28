@@ -33,7 +33,7 @@ Các mục đã đánh dấu áp dụng cho bộ dữ liệu mẫu đã xác min
 - [x] Gợi ý địa điểm theo ngành (module 07).
 - [x] Quy trình nhập điểm từ bảng CSV và tải điểm mới từ OSM (module 08). Thêm 144 PoI và 10 công ty.
 - [x] Đo khả năng bổ sung tên đường từ OSM (module 03). Chỉ được 5 đoạn nên không dùng.
-- [ ] Tốc độ bật tắt lớp dao động 18 đến 20/20 lượt dưới 1 giây tùy lúc máy bận. Yêu cầu là 19/20. Lượt đo ngày 28/12/2026 đạt 20/20 trên Chrome và Edge.
+- [ ] Tốc độ bật tắt lớp dao động 18 đến 20/20 lượt dưới 1 giây tùy lúc máy bận. Yêu cầu là 19/20. Lượt đo ngày 28/12/2026 đạt 20/20 trên Chrome và 19/20 trên Edge.
 - [ ] Xem 60 đối tượng trong `data/import/osm-review-needed.csv`, điền `da_duyet` cho đối tượng đúng.
 - [ ] Đối chiếu tay 10 công ty ngẫu nhiên và ghi kết quả vào `docs/evidence/company-samples.csv`.
 - [ ] Xin danh sách công ty và nhập qua bảng. Hiện có 46 trên 18.817. Dữ liệu chưa có ngành nên danh sách lọc ngành chưa hiện trên app.

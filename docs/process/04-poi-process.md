@@ -11,3 +11,4 @@ Mẫu: `[timestamp] - [bước] - [trạng thái: done/in-progress/blocked] - [g
 [2026-12-28 00:04] - [Đưa PoI về lớp hình tròn có sẵn vì lớp ảnh bật chậm] - [done] - [Lần bật đầu từ 677 đến 1.296 ms còn 144 đến 147 ms]
 [2026-12-28 17:37] - [POI-F05: yêu cầu, plan và chọn bộ màu] - [done] - [15 nhóm gộp thành 6 họ. Đo mọi cặp màu, kể cả mô phỏng mù màu và màu tím của công ty]
 [2026-12-28 17:37] - [POI-F05: mã, unit test và e2e Chrome] - [done] - [78/78 test JS, e2e đạt, bật tắt lớp 19/20 lượt dưới 1 giây]
+[2026-12-28 18:44] - [Gộp chú giải màu vào khung "Quy mô dân số"] - [done] - [Thanh ngang cũ che bản đồ. e2e kiểm tra vị trí ở 1366 x 768 và 390 x 844]

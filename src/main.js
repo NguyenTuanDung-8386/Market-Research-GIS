@@ -645,29 +645,40 @@ function update() {
         : 0.88
       : 0,
   )
-  $('.legend').hidden = $('.rank').hidden = $('#metric').hidden = !pop
+  $('#popLegend').hidden = $('.rank').hidden = $('#metric').hidden = !pop
 
   for (let i = 0; i < 3; i++)
     if (map.getLayer('road' + i)) visible('road' + i, street)
   visible('selection', enabled('wards'))
   visible('hover', enabled('wards'))
-  $('#symbols').innerHTML = [
-    street
-      ? '<b style="color:#ce7416">━</b> Trục chính · Nhánh từ z9 · Ngõ từ z12'
-      : '',
-    ...(enabled('poi')
-      ? poiFamilies.map(
-          (f) => '<b style="color:' + f.color + '">●</b> ' + esc(f.name),
-        )
-      : []),
-    enabled('biz')
-      ? '<b style="color:' +
-        BIZ_COLOR +
-        '">■</b> Doanh nghiệp / nhà máy, số là cụm gần nhau'
-      : '',
-  ]
-    .filter(Boolean)
-    .join('　')
+  const symbol = (color, sign, text, wide) =>
+    '<div' +
+    (wide ? ' class="wide"' : '') +
+    '><b style="color:' +
+    color +
+    '">' +
+    sign +
+    '</b> ' +
+    esc(text) +
+    '</div>'
+  const symbols = []
+  if (enabled('poi'))
+    for (const f of poiFamilies) symbols.push(symbol(f.color, '●', f.name))
+  if (enabled('biz'))
+    symbols.push(
+      symbol(
+        BIZ_COLOR,
+        '■',
+        'Doanh nghiệp / nhà máy, số là cụm gần nhau',
+        true,
+      ),
+    )
+  if (street)
+    symbols.push(
+      symbol('#ce7416', '━', 'Trục chính · Nhánh từ z9 · Ngõ từ z12', true),
+    )
+  $('#symbols').innerHTML = symbols.join('')
+  $('.legend').hidden = !pop && !symbols.length
   renderLabels()
 }
 const cities = ['Việt Trì', 'Hòa Bình', 'Vĩnh Phúc']

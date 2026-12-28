@@ -19,6 +19,54 @@ const server = await preview({ preview: { host: '127.0.0.1', port: 4367 } })
 const url = server.resolvedUrls.local[0]
 const screenshots = 'docs/evidence/'
 fs.mkdirSync(screenshots, { recursive: true })
+
+// Khung chú giải chứa đủ ký hiệu và không đè lên các khung khác.
+async function checkLegendBox(p) {
+  const symbols = p.locator('#symbols')
+  for (const text of ['Dịch vụ', 'Doanh nghiệp', 'Trục chính'])
+    await expect(symbols).toContainText(text)
+  const box = await p.evaluate(() => {
+    const rect = (s) => document.querySelector(s).getBoundingClientRect()
+    const legend = rect('.legend')
+    const cross = (s) => {
+      const r = rect(s)
+      return (
+        r.left < legend.right &&
+        r.right > legend.left &&
+        r.top < legend.bottom &&
+        r.bottom > legend.top
+      )
+    }
+    const inside = [...document.querySelectorAll('#symbols div')].every((e) => {
+      const r = e.getBoundingClientRect()
+      return (
+        r.left >= legend.left &&
+        r.right <= legend.right &&
+        r.top >= legend.top &&
+        r.bottom <= legend.bottom &&
+        e.scrollWidth <= e.clientWidth
+      )
+    })
+    return { inside, covers: ['.search', '.tools', '.rank'].filter(cross) }
+  })
+  expect(box).toEqual({ inside: true, covers: [] })
+}
+// Bật hết để kiểm tra khung, tắt dần cho tới khi khung ẩn, rồi bật lại.
+async function checkLegend(p) {
+  const legend = p.locator('.legend')
+  await p.check('#roads')
+  await p.check('#biz')
+  await checkLegendBox(p)
+  await p.uncheck('#pop')
+  await expect(p.locator('#popLegend')).toBeHidden()
+  await expect(p.locator('#symbols')).toBeVisible()
+  for (const id of ['#roads', '#biz', '#poi']) await p.uncheck(id)
+  await expect(legend).toBeHidden()
+  for (const id of ['#pop', '#poi', '#roads', '#biz']) await p.check(id)
+  await expect(legend).toBeVisible()
+  await p.locator('body[data-idle="true"]').waitFor()
+}
+
 const html = fs.readFileSync('PhuTho.html', 'utf8')
 expect(/<meta[^>]+wemap-token/.test(html)).toBe(false)
 const key =
@@ -173,6 +221,10 @@ try {
       await expect(dot('Chợ')).toHaveCSS('background-color', rgb('Mua sắm'))
       await p.locator('body[data-idle="true"]').waitFor()
       await shot('poi-colors')
+      await checkLegend(p)
+      await shot('legend')
+      await p.uncheck('#roads')
+      await p.uncheck('#biz')
       await poiGroups.getByText('Bỏ tất cả').click()
       await expect(poiGroups).toContainText('Không có điểm phù hợp')
       await poiGroups.getByLabel(/^Trường học/).check()
@@ -223,6 +275,27 @@ try {
       await p.click('#home')
       await p.waitForTimeout(1000)
       await shot('mobile')
+      const switchLayers = (on) =>
+        p.evaluate((on) => {
+          for (const id of ['roads', 'poi', 'biz']) {
+            const input = document.getElementById(id)
+            if (input.checked !== on) input.click()
+          }
+        }, on)
+      await switchLayers(true)
+      await checkLegendBox(p)
+      await shot('mobile-legend')
+      await p.click('#rankToggle')
+      const topOfRank = await p.locator('#ranking button').first().boundingBox()
+      expect(
+        await p.evaluate(
+          ({ x, y }) =>
+            Boolean(document.elementFromPoint(x + 3, y + 3).closest('.rank')),
+          topOfRank,
+        ),
+      ).toBe(true)
+      await p.click('#rankToggle')
+      await switchLayers(false)
       await search('Nông Trang')
       await expect(p.locator('.popup')).toContainText('07894')
       await p.locator('#map button[class*="popup-close"]').click()
