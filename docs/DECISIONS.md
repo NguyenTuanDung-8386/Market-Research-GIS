@@ -82,3 +82,10 @@ Chỉ ghi lý do và quyết định, không chép mã. Quyết định mới th
 - Quyết định: Công ty chỉ biết tới cấp xã thì không đưa lên bản đồ. Mã đã dùng không bị ghi đè. Mã số thuế chỉ dùng để tìm trùng, không xuất ra web. Dãy 12 số bị từ chối vì là mã cá nhân.
 - Lý do: Đặt công ty tại tâm xã là bịa vị trí. App không cần thông tin cá nhân.
 - File liên quan: `scripts/points_lib.py`, `scripts/import_points.py`
+
+## Gộp 15 nhóm PoI thành 6 họ màu
+
+- Bối cảnh: Tài liệu WeMap gợi ý tô màu điểm theo loại. Dữ liệu có 15 nhóm, dùng 15 màu thì không ai phân biệt được.
+- Quyết định: Gộp thành Y tế, Giáo dục, Mua sắm, Ăn uống và du lịch, Trạm xăng, Dịch vụ. Y tế màu đỏ và giáo dục màu xanh dương như ví dụ của WeMap. Nhóm chưa xếp họ có màu xám. Lọc và gợi ý địa điểm vẫn theo 15 nhóm.
+- Lý do: Không dùng màu xanh lá vì trùng nền dân số. Mọi cặp màu đã được đo khoảng cách, kể cả với người mù màu. Vàng và hồng hơi nhạt nên luôn có viền, chú giải và tên nhóm đi kèm.
+- File liên quan: `src/config/poi-groups.js`

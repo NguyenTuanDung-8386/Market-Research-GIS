@@ -12,6 +12,7 @@ Yêu cầu: [04-poi-module.docx](../requirements/04-poi-module.docx)
 | POI-F01 | Chỉ còn AC4: PoI và công ty khác nhau về hình dạng |
 | POI-F03 | Làm mới: lọc theo nhóm ngành |
 | POI-F04 | Làm mới: bổ sung PoI |
+| POI-F05 | Bổ sung ngày 28/12/2026: tô màu theo họ nhóm ngành, theo gợi ý trong tài liệu WeMap |
 
 Chia hai nhánh: `feature/poi-filter` cho F01 và F03, sau đó `feature/poi-data` cho F04.
 
@@ -110,9 +111,36 @@ Không thêm trường riêng. Dùng các trường của [plan 08](08-data-pipe
 | POI-F04-EC2 | Rà soát | Mỗi nguồn trong `sources.csv` có giấy phép; nguồn không rõ quyền thì không nhập |
 | POI-F04-EC3 | e2e | Xã không có điểm: bảng ghi 0 kèm chú thích "điểm ghi nhận" |
 | POI-F02 | e2e | Hai điểm chồng nhau vẫn hiện danh sách |
+| POI-F05-AC1, EC1 | Unit | Mọi nhóm trong `pois.geojson` có họ màu; nhóm lạ nhận màu xám |
+| POI-F05-AC2, AC3 | e2e | Chú giải đủ sáu họ; mỗi dòng trong danh sách có chấm đúng màu |
+| POI-F05-AC4 | Unit, e2e | Màu lấy theo tên nhóm, không theo thứ tự trong danh sách |
+| POI-F05-EC2 | Công cụ | Đo khoảng cách màu của mọi cặp, kể cả khi mô phỏng mù màu |
 | Hiệu năng | e2e | 19/20 lượt bật tắt lớp dưới 1 giây |
 
-## 6. Rủi ro, quyết định và hoàn thành
+## 6. Bổ sung ngày 28/12/2026: tô màu theo nhóm (POI-F05)
+
+Mười lăm màu thì không ai phân biệt được, nên gộp thành sáu họ. Bảng màu nằm ở `src/config/poi-groups.js`, đổi màu hoặc đổi họ chỉ sửa ở đó.
+
+| Họ | Nhóm | Màu |
+|---|---|---|
+| Y tế | Bệnh viện, Phòng khám, Nhà thuốc | `#f84527` |
+| Giáo dục | Mầm non, Trường học, Cao đẳng, Đại học | `#468fee` |
+| Mua sắm | Chợ, Bán lẻ | `#c6b810` |
+| Ăn uống, du lịch | Ăn uống, Lưu trú, Du lịch | `#9c0b9d` |
+| Trạm xăng | Trạm xăng | `#8a4508` |
+| Dịch vụ | Ngân hàng, Bưu điện | `#dc8ad0` |
+
+| File | Loại | Thay đổi |
+|---|---|---|
+| `src/config/poi-groups.js` | Tạo | Họ màu, tra màu theo nhóm, biểu thức `match` |
+| `src/map/points.js` | Sửa | Mỗi điểm mang thêm `group` để biểu thức đọc |
+| `src/ui/category-filter.js`, `.css` | Sửa | Tham số `colorOf`, chấm màu cạnh tên nhóm |
+| `src/main.js`, `src/style.css` | Sửa | Truyền màu, chú giải sáu họ |
+| `tests/poi-groups.test.js` | Tạo | Unit test |
+
+Vẫn dùng lớp `circle` có sẵn, vì vẽ bằng ảnh đã đo là chậm hơn.
+
+## 7. Rủi ro, quyết định và hoàn thành
 
 - Đổi từ `circle` sang `symbol` ảnh hưởng cả công ty. Chạy lại toàn bộ e2e sau bước 3.
 - Bảng bên trái dài thêm. Danh sách nhóm phải thu gọn sẵn trên điện thoại.

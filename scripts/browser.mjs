@@ -3,6 +3,18 @@ import { preview } from 'vite'
 import fs from 'node:fs'
 import { pathToFileURL } from 'node:url'
 import { fakeCompanies, samePlace } from '../tests/fake-companies.js'
+import { families } from '../src/config/poi-groups.js'
+const rgb = (name) => {
+  const hex = families.find((f) => f.name === name).color
+  return (
+    'rgb(' +
+    hex
+      .match(/\w\w/g)
+      .map((x) => parseInt(x, 16))
+      .join(', ') +
+    ')'
+  )
+}
 const server = await preview({ preview: { host: '127.0.0.1', port: 4367 } })
 const url = server.resolvedUrls.local[0]
 const screenshots = 'docs/evidence/'
@@ -149,6 +161,18 @@ try {
       const poiGroups = p.locator('#groups-poi')
       await p.check('#poi')
       await poiGroups.locator('summary').click()
+      // Màu theo họ nhóm: chú giải đủ sáu họ, dòng trong danh sách cùng màu.
+      const symbols = p.locator('#symbols')
+      for (const { name } of families) await expect(symbols).toContainText(name)
+      await expect(symbols).not.toContainText('Nhóm khác')
+      const dot = (group) =>
+        poiGroups
+          .locator('.category-row', { hasText: group })
+          .locator('.category-dot')
+      await expect(dot('Bệnh viện')).toHaveCSS('background-color', rgb('Y tế'))
+      await expect(dot('Chợ')).toHaveCSS('background-color', rgb('Mua sắm'))
+      await p.locator('body[data-idle="true"]').waitFor()
+      await shot('poi-colors')
       await poiGroups.getByText('Bỏ tất cả').click()
       await expect(poiGroups).toContainText('Không có điểm phù hợp')
       await poiGroups.getByLabel(/^Trường học/).check()

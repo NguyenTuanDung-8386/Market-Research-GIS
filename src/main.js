@@ -62,6 +62,7 @@ const esc = (s) =>
 const icon = (s) => '<i data-lucide="' + s + '"></i>'
 import { layers } from './map/layers.js'
 import { provinceTotal, readLayer, status, rate } from './data/load.js'
+import { familiesOf, familyOf, poiColor } from './config/poi-groups.js'
 import { province } from './config/province.js'
 import {
   companyDetails,
@@ -165,6 +166,7 @@ const filters = Object.fromEntries(
     const filter = createCategoryFilter({
       root,
       title: kind === 'poi' ? 'Nhóm tiện ích' : 'Ngành công ty',
+      colorOf: kind === 'poi' ? (group) => familyOf(group).color : null,
       onChange() {
         popup?.remove()
         applyFilter()
@@ -177,6 +179,9 @@ const filters = Object.fromEntries(
     root.hidden = counts.length < 2
     return [kind, filter]
   }),
+)
+const poiFamilies = familiesOf(
+  points.filter((p) => p.kind === 'poi').map((p) => p.group),
 )
 const scope = () => (selected && $('#only').checked ? selected.code : '')
 const shownPoints = (kind) =>
@@ -461,7 +466,7 @@ map.once('style.load', () => {
   addPointLayer(map, {
     kind: 'poi',
     shape: 'circle',
-    color: '#e65b3e',
+    color: poiColor(),
     points: shownPoints('poi'),
   })
   addPointLayer(map, {
@@ -564,7 +569,11 @@ function update() {
     street
       ? '<b style="color:#ce7416">━</b> Trục chính · Nhánh từ z9 · Ngõ từ z12'
       : '',
-    enabled('poi') ? '<b style="color:#e65b3e">●</b> POI' : '',
+    ...(enabled('poi')
+      ? poiFamilies.map(
+          (f) => '<b style="color:' + f.color + '">●</b> ' + esc(f.name),
+        )
+      : []),
     enabled('biz')
       ? '<b style="color:#6650ce">■</b> Doanh nghiệp / nhà máy, số là cụm gần nhau'
       : '',

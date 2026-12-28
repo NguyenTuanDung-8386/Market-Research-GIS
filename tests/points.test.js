@@ -8,19 +8,19 @@ const points = [
   { i: 9, code: '2', kind: 'poi', name: 'B', group: 'Chợ', xy: [105.2, 21.2] },
 ]
 
-test('Mỗi feature chỉ mang i gốc và mã xã, tọa độ theo kinh độ, vĩ độ', () => {
+test('Mỗi feature chỉ mang i gốc, mã xã và nhóm, tọa độ theo kinh độ, vĩ độ', () => {
   assert.deepEqual(pointCollection(points), {
     type: 'FeatureCollection',
     features: [
       {
         type: 'Feature',
         geometry: { type: 'Point', coordinates: [105.1, 21.1] },
-        properties: { i: 7, code: '1' },
+        properties: { i: 7, code: '1', group: 'Chợ' },
       },
       {
         type: 'Feature',
         geometry: { type: 'Point', coordinates: [105.2, 21.2] },
-        properties: { i: 9, code: '2' },
+        properties: { i: 9, code: '2', group: 'Chợ' },
       },
     ],
   })

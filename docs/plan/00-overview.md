@@ -9,7 +9,7 @@ Dành cho thành viên nhóm sẽ viết mã. Đọc file này trước, sau đ�
 | 01 Bản đồ nền | **Đã xong** (27/12/2026) | Thử lại trên mạng phòng thuyết trình | [01](01-base-map-module-plan.md) |
 | 02 Địa giới | **Đã xong** | Không | Không cần plan |
 | 03 Đường phố | Đã đo, dừng theo plan (27/12/2026) | Tiêu chí tên đường chưa đạt do nguồn OSM không có thêm tên | [03](03-road-module-plan.md) |
-| 04 PoI | Chức năng đã xong (27/12/2026) | Chốt mục tiêu độ phủ, thêm nhà thuốc, ngân hàng, phòng khám | [04](04-poi-module-plan.md) |
+| 04 PoI | Chức năng đã xong (27/12/2026), thêm tô màu theo nhóm (28/12/2026) | Chốt mục tiêu độ phủ, thêm nhà thuốc, ngân hàng, phòng khám | [04](04-poi-module-plan.md) |
 | 05 Dân số | **Đã xong** (27/12/2026) | Không | [05](05-population-module-plan.md) |
 | 06 Công ty | Chức năng đã xong (27/12/2026) | Dữ liệu: danh sách công ty, địa chỉ chi tiết, ngành, đối chiếu tay | [06](06-company-module-plan.md) |
 | 07 Phân tích | **Đã xong** (27/12/2026) | Nhóm thống nhất trọng số và ngưỡng | [07](07-market-analysis-module-plan.md) |
