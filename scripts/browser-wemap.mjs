@@ -5,7 +5,35 @@ import { FAKE_KEY, fakeWemap } from '../tests/fake-wemap.js'
 
 const server = await preview({ preview: { host: '127.0.0.1', port: 4368 } })
 const url = server.resolvedUrls.local[0]
-const channels = process.argv.slice(2)
+// Ví dụ: chrome testDirections chỉ chạy phần chỉ đường trên Chrome.
+const args = process.argv.slice(2)
+const channels = args.filter((a) => !a.startsWith('test'))
+const wanted = args.filter((a) => a.startsWith('test'))
+
+// Nhìn phần bản đồ không bị khung chỉ đường che. route là số điểm ảnh có đúng
+// màu của tuyến (#0b57d0), green là tỉ lệ được tô màu dân số.
+async function look(p) {
+  const image = (await p.locator('article').screenshot()).toString('base64')
+  return p.evaluate(async (src) => {
+    const img = new Image()
+    img.src = 'data:image/png;base64,' + src
+    await img.decode()
+    const c = document.createElement('canvas')
+    c.width = img.width
+    c.height = img.height
+    const x = c.getContext('2d')
+    x.drawImage(img, 0, 0)
+    const { data } = x.getImageData(380, 0, c.width - 380, c.height)
+    let route = 0
+    let green = 0
+    for (let i = 0; i < data.length; i += 4) {
+      const [r, g, b] = data.subarray(i, i + 3)
+      if (r === 11 && g === 87 && b === 208) route++
+      if (g > r + 20 && b > r) green++
+    }
+    return { route, green: green / (data.length / 4) }
+  }, image)
+}
 
 async function testStyles(context) {
   const p = await context.newPage()
@@ -113,6 +141,116 @@ async function testStyles(context) {
   await p.close()
 }
 
+async function testDirections(context, channel) {
+  const p = await context.newPage()
+  p.setDefaultTimeout(15000)
+  const wemap = await fakeWemap(p, url)
+  const routeCalls = () =>
+    wemap.calls.filter((c) => c.url.pathname.endsWith('/route'))
+  await p.goto(url, { waitUntil: 'domcontentloaded' })
+  await p.locator('body[data-base="osm-bright"]').waitFor()
+  await expect(p.locator('#roads')).toBeEnabled({ timeout: 35000 })
+  const search = async (text) => {
+    await p.fill('.search input', text)
+    await p.press('.search input', 'Enter')
+    await expect(p.locator('.popup')).toContainText(text)
+  }
+  const panel = p.locator('.we-routing-wrapper')
+  const message = p.locator('#message')
+  const routes = panel.locator('.we-route-item')
+  const inputs = panel.locator('.input-wrapper input')
+
+  // Chọn hai điểm qua hộp thông tin.
+  await search('Honda Vietnam')
+  await p.click('#routeFrom')
+  await expect(panel).toBeVisible()
+  await expect(message).toContainText('chọn điểm đến')
+  expect(routeCalls().length).toBe(0)
+  await panel.locator('.we-routing-toggle-btn').click()
+  await search('Honda Vietnam')
+  await p.click('#routeTo')
+  await expect(message).toContainText('trùng điểm đi')
+  expect(routeCalls().length).toBe(0)
+  await search('PHÚC YÊN PLAZA')
+  await p.click('#routeTo')
+  await expect(routes).toHaveCount(2)
+  await expect(routes.first()).toContainText('12,3 km')
+  await expect(routes.first()).toContainText('25 p')
+  await expect(inputs.nth(0)).toHaveValue(/Honda Vietnam/)
+  await expect(inputs.nth(1)).toHaveValue('PHÚC YÊN PLAZA')
+  await expect(message).toBeEmpty()
+  expect(routeCalls().every((c) => c.key === FAKE_KEY)).toBe(true)
+  // WeMap chỉ tính đường cho ô tô.
+  await expect(panel.locator('.vehicle-btn:visible')).toHaveCount(1)
+  await expect(panel.locator('.vehicle-btn:visible')).toContainText('ô tô')
+  await p.waitForTimeout(1200)
+  await p.screenshot({ path: 'docs/evidence/' + channel + '-route.png' })
+
+  // Đảo chiều thì tính lại với hai điểm đổi chỗ.
+  const swap = panel.locator('.swap-btn')
+  const ends = () => routeCalls().at(-1).url.searchParams.getAll('point')
+  const forward = ends()
+  await swap.click()
+  await expect.poll(ends).toEqual([...forward].reverse())
+  await expect(inputs.nth(0)).toHaveValue('PHÚC YÊN PLAZA')
+  await expect(routes.first()).toBeVisible()
+  await expect(message).toBeEmpty()
+
+  // Gợi ý khi gõ: dữ liệu của nhóm trước, bỏ kết quả ngoài tỉnh.
+  await inputs.nth(1).fill('big c')
+  const hints = panel.locator('.we-geocoder-result-item')
+  await expect(hints.last()).toContainText('Quán giả')
+  await expect(hints.filter({ hasText: 'Ở tỉnh khác' })).toHaveCount(0)
+  const before = routeCalls().length
+  await hints.last().click()
+  await expect.poll(() => routeCalls().length).toBe(before + 1)
+  await expect(routes).toHaveCount(2)
+
+  // Đổi kiểu nền thì tuyến vẫn còn, khung nhìn giữ nguyên.
+  await p.waitForTimeout(1500)
+  const drawn = (await look(p)).route
+  expect(drawn).toBeGreaterThan(500)
+  await p.click('.we-style-selector-trigger')
+  await p.locator('.we-style-selector-item').nth(1).click()
+  await p.locator('body[data-base="osm-liberty"]').waitFor()
+  await p.waitForTimeout(1500)
+  expect(Math.abs((await look(p)).route - drawn) / drawn).toBeLessThan(0.1)
+  // Màu dân số và PoI phải hiện lại ngay, không đợi lớp đường 48 MB.
+  await expect(p.locator('#symbols')).toContainText('Y tế')
+  expect((await look(p)).green).toBeGreaterThan(0.3)
+
+  // Máy chủ lỗi: báo và xóa tuyến cũ.
+  wemap.route = 'lỗi'
+  await swap.click()
+  await expect(message).toContainText('Không tìm được đường')
+  await expect(routes.first()).toBeHidden()
+  await p.waitForTimeout(500)
+  expect((await look(p)).route).toBeLessThan(100)
+
+  // Đóng khung khi đang chờ: thông báo biến mất, trạng thái sạch.
+  wemap.route = 'treo'
+  await swap.click()
+  await expect(message).toContainText('Đang tìm đường')
+  await panel.locator('.we-routing-close').click()
+  await expect(panel).toBeHidden()
+  await expect(message).toBeEmpty()
+
+  // Điện thoại: khung nằm ở nửa dưới, vẫn thấy bản đồ và ô tìm kiếm.
+  wemap.route = 'ok'
+  await p.setViewportSize({ width: 390, height: 844 })
+  await search('Honda Vietnam')
+  await p.click('#routeFrom')
+  await search('PHÚC YÊN PLAZA')
+  await p.click('#routeTo')
+  await expect(routes).toHaveCount(2)
+  await p.waitForTimeout(1500)
+  await p.screenshot({ path: 'docs/evidence/' + channel + '-mobile-route.png' })
+  const box = await panel.boundingBox()
+  expect(box.width).toBeLessThanOrEqual(390)
+  expect(box.y).toBeGreaterThan(400)
+  await p.close()
+}
+
 try {
   for (const channel of channels.length ? channels : ['chrome', 'msedge']) {
     const browser = await chromium.launch({
@@ -125,8 +263,9 @@ try {
         viewport: { width: 1366, height: 768 },
       })
       context.on('weberror', (e) => errors.push(e.error().message))
-      for (const run of [testStyles]) {
-        await run(context)
+      for (const run of [testStyles, testDirections]) {
+        if (wanted.length && !wanted.includes(run.name)) continue
+        await run(context, channel)
         console.log('đạt', run.name)
       }
       expect(errors).toEqual([])

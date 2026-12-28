@@ -1,0 +1,69 @@
+.route-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+.popup .route-actions button {
+  flex: 1;
+  margin: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.popup .route-actions button:hover {
+  background: #edf8f6;
+}
+
+/* Khung chỉ đường của WeMap, thu lại cho vừa cạnh trái bản đồ */
+.we-routing-wrapper {
+  z-index: 4;
+}
+.we-routing-container {
+  width: 360px;
+  font-family: inherit;
+}
+/* Máy chủ WeMap chỉ tính đường cho ô tô, các phương tiện khác đều báo lỗi */
+.we-routing-vehicle-selector .vehicle-btn:not(.vehicle-btn-driving) {
+  display: none;
+}
+#map .we-routing-vehicle-selector .vehicle-btn-driving {
+  width: auto;
+  padding: 0 14px 0 44px;
+  background-position: 13px center;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+  pointer-events: none;
+}
+.we-routing-container button:focus-visible,
+.we-routing-toggle-btn:focus-visible {
+  outline: 2px solid var(--accent);
+}
+@media (max-width: 780px) {
+  .we-routing-wrapper {
+    top: auto;
+    bottom: 0;
+    width: 100%;
+    height: 46%;
+  }
+  .we-routing-wrapper.collapsed {
+    transform: translateY(100%);
+  }
+  .we-routing-container {
+    width: 100%;
+    border-radius: 14px 14px 0 0;
+  }
+  /* Nút thu gọn nằm ở mép trên của khung thay vì mép phải */
+  .we-routing-toggle-btn {
+    top: -36px;
+    right: 50%;
+    transform: translateX(50%) rotate(-90deg);
+  }
+  .we-routing-container .we-routing-add-btn {
+    padding: 4px 10px;
+  }
+}

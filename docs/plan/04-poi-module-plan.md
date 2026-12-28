@@ -148,3 +148,5 @@ Vẫn dùng lớp `circle` có sẵn, vì vẽ bằng ảnh đã đo là chậm 
 Nhóm cần quyết định: mục tiêu số điểm và số xã; có thêm bốn nhóm mới ở trên không.
 
 **Hoàn thành khi:** mọi dòng trong test plan đạt trên Chrome và Edge.
+
+Hai nút chỉ đường trong hộp thông tin PoI thuộc [plan 09](09-directions-module-plan.md).

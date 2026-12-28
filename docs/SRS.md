@@ -24,6 +24,8 @@ Người khảo sát và giảng viên truy cập bản đồ ở chế độ ch
 
 Phiên bản này không yêu cầu đăng nhập, chỉnh sửa dữ liệu trực tuyến, chỉ đường, dự báo doanh thu hay mô hình AI. AI có thể hỗ trợ nhóm viết mã và kiểm thử. Thành viên nhóm chịu trách nhiệm xác minh dữ liệu và kết quả.
 
+Cập nhật ngày 28/12/2026: nhóm làm thêm phần chỉ đường, nằm ngoài yêu cầu gốc ở trên. Xem [yêu cầu module 09](requirements/09-directions-module.docx).
+
 ## 2 Tình huống sử dụng và giao diện
 
 ### UC01 Khảo sát một xã hoặc phường

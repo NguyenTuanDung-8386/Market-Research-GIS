@@ -4,6 +4,7 @@ import './style.css'
 import './ui/category-filter.css'
 import './ui/suggest-panel.css'
 import './ui/base-style.css'
+import './ui/routing.css'
 import {
   createIcons,
   Menu,
@@ -80,6 +81,7 @@ import {
   openCluster,
 } from './map/cluster.js'
 import { addPointLayer, setPoints } from './map/points.js'
+import { ROUTE_LAYERS, createDirections } from './map/routing.js'
 import { createCategoryFilter } from './ui/category-filter.js'
 import { createSuggestPanel } from './ui/suggest-panel.js'
 $('#retry').onclick = () => location.reload()
@@ -505,9 +507,11 @@ function installLayers() {
     cluster: { clusterRadius: 45, clusterMaxZoom: 14 },
   })
   addClusterLayer(map, { kind: 'biz' })
-  if (roadData) addRoads()
   ready = true
   update()
+  // Lớp đường rất nặng, thêm cùng lúc sẽ làm màu dân số và PoI hiện chậm.
+  if (roadData) map.once('idle', readdRoads)
+  directions.redraw()
 }
 map.on('style.load', installLayers)
 map.once('style.load', () => {
@@ -562,6 +566,7 @@ function addBaseSwitch() {
     onLost() {
       baseSwitch = null
       say('')
+      directions.close()
       useLocalStyle()
     },
   })
@@ -583,8 +588,13 @@ async function loadRoads() {
       if ($('#streetView')) $('#streetView').textContent = 'Xem đường phố →'
     }
   })
-  // Đang đổi nền thì installLayers sẽ tự thêm khi kiểu mới tải xong.
+  // Đang đổi nền thì installLayers sẽ thêm khi kiểu mới tải xong.
   if (ready) addRoads()
+}
+function readdRoads() {
+  if (!ready || map.getSource('network')) return
+  document.body.dataset.idle = 'false'
+  addRoads()
 }
 function addRoads() {
   map.addSource('network', { type: 'geojson', data: roadData, tolerance: 0.4 })
@@ -735,6 +745,31 @@ function show(xy, html) {
     .addTo(map)
 }
 
+// Tìm trong địa bàn, PoI và công ty. Trùng tên hoàn toàn thì đứng trước.
+function findPlaces(text) {
+  const q = norm(text.trim())
+  if (!q) return []
+  return [...areas, ...points]
+    .filter((p) => norm(p.fullName || p.name).includes(q) || p.code === q)
+    .sort((a, b) => Number(norm(b.name) === q) - Number(norm(a.name) === q))
+}
+const placeName = (p) =>
+  p.fullName || p.name + ' · ' + (byCode.get(p.code)?.name || p.code)
+const directions = createDirections(map, gl, {
+  // Tâm xã không phải là một địa chỉ, nên chỉ gợi ý PoI và công ty.
+  find: (text) =>
+    findPlaces(text)
+      .filter((p) => p.xy)
+      .slice(0, 6)
+      .map((p) => ({ place_name: placeName(p), center: p.xy })),
+  bbox: bounds.toArray().flat(),
+  belowLayer: 'poi',
+  say,
+  onOpen: () => popup?.remove(),
+  // Plugin tự đặt lại con trỏ khi rê chuột, nên hàm của app phải chạy sau.
+  onCreate: () => map.off('mousemove', hover).on('mousemove', hover),
+})
+
 function applyFilter() {
   document.body.dataset.idle = 'false'
   for (const kind of kinds) {
@@ -837,8 +872,15 @@ function point(p, zoom) {
           '">' +
           esc(label) +
           '</a>'
-        : esc(label)),
+        : esc(label)) +
+      // Chỉ đường cần khóa và máy chủ WeMap.
+      (useWeMap
+        ? '<div class="route-actions"><button id="routeFrom">Đi từ đây</button><button id="routeTo">Chỉ đường tới đây</button></div>'
+        : ''),
   )
+  if (!useWeMap) return
+  $('#routeFrom').onclick = () => directions.setOrigin(p.xy, p.name)
+  $('#routeTo').onclick = () => directions.setDestination(p.xy, p.name)
 }
 function reset() {
   popup?.remove()
@@ -872,7 +914,9 @@ function hit(e) {
     'biz-cluster',
     'poi',
     'biz',
-    ...['road0', 'road1', 'road2'].filter((id) => map.getLayer(id)),
+    ...[...ROUTE_LAYERS, 'road0', 'road1', 'road2'].filter((id) =>
+      map.getLayer(id),
+    ),
   ]
   if (enabled('wards') || enabled('pop')) names.push('areas')
   names.push('border')
@@ -896,6 +940,8 @@ map.on('click', (e) => {
   if (indices.length > 1)
     return chooseFrom(e.lngLat, indices.slice(0, 100), indices.length)
   if (indices.length) return point(points[indices[0]], false)
+  // Plugin tự chọn tuyến vừa bấm.
+  if (ROUTE_LAYERS.includes(hits[0]?.layer.id)) return
   const road = hits.find((f) => f.layer.id.startsWith('road'))
   if (road)
     return show(
@@ -918,11 +964,12 @@ function unhover() {
   hovered = ''
   if (ready) map.setFilter('hover', none)
 }
-map.on('mousemove', (e) => {
+map.on('mousemove', hover)
+function hover(e) {
   if (!ready) return
   const f = hit(e)[0]
   map.getCanvas().style.cursor = f ? 'pointer' : ''
-  if (!f) {
+  if (!f || ROUTE_LAYERS.includes(f.layer.id)) {
     unhover()
     return
   }
@@ -953,7 +1000,7 @@ map.on('mousemove', (e) => {
       Math.min(e.point.x + 15, $('article').clientWidth - tip.offsetWidth - 5),
     ) + 'px'
   tip.style.top = Math.max(0, e.point.y - tip.offsetHeight - 10) + 'px'
-})
+}
 map.on('mouseout', unhover)
 map.on('movestart', unhover)
 $('#layers').onchange = (e) => {
@@ -970,6 +1017,7 @@ $('#restore').onclick = () => {
     $('#' + key).checked = !!on && !$('#' + key).disabled
   metric = $('#metric').value = 'pop'
   suggestPanel.reset()
+  directions.close()
   for (const kind of kinds) filters[kind].reset()
   update()
   reset()
@@ -1012,16 +1060,12 @@ function clear() {
 }
 $('#clear').onclick = clear
 input.oninput = () => {
-  const q = norm(input.value.trim())
-  results.hidden = !q
+  results.hidden = !input.value.trim()
   results.replaceChildren()
-  const matches = [...areas, ...points]
-    .filter((p) => norm(p.fullName || p.name).includes(q) || p.code === q)
-    .sort((a, b) => Number(norm(b.name) === q) - Number(norm(a.name) === q))
+  const matches = findPlaces(input.value)
   for (const p of matches.slice(0, 30)) {
     const b = document.createElement('button')
-    b.textContent =
-      p.fullName || p.name + ' · ' + (byCode.get(p.code)?.name || p.code)
+    b.textContent = placeName(p)
     b.onclick = () => {
       if (ready) {
         p.xy ? point(p, true) : choose(p)

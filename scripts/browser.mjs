@@ -340,6 +340,10 @@ try {
       await many.close()
 
       await p.context().setOffline(true)
+      const toWemap = []
+      p.on('request', (r) => {
+        if (r.url().includes('wemap.asia')) toWemap.push(1)
+      })
       await p.goto(pathToFileURL('PhuTho.html').href)
       await ready()
       await expect(p.locator('#roads')).toBeEnabled({ timeout: 35000 })
@@ -350,6 +354,12 @@ try {
       await p.check('#biz')
       await p.waitForTimeout(700)
       await shot('offline-cluster')
+      // Bản mở trực tiếp không có khóa, nên không có chỉ đường.
+      await p.fill('.search input', 'Honda Vietnam')
+      await p.press('.search input', 'Enter')
+      await expect(p.locator('.popup')).toContainText('Honda Vietnam')
+      await expect(p.locator('#routeFrom, #routeTo')).toHaveCount(0)
+      expect(toWemap).toEqual([])
       expect(errors).toEqual([])
       console.log('PASS', channel, browser.version())
     } finally {

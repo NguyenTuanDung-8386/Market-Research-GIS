@@ -33,6 +33,42 @@ async function testStyles(p) {
   }
 }
 
+// Một tuyến thật từ Việt Trì đến Vĩnh Yên, giữa hai công ty trong dữ liệu.
+async function testRoute(p) {
+  const find = async (text) => {
+    await p.fill('.search input', text)
+    await p.press('.search input', 'Enter')
+    await expect(p.locator('.popup')).toContainText(text)
+  }
+  const from = 'Giấy Việt Trì'
+  const to = 'Tamron Vĩnh Phúc'
+  await find(from)
+  await p.click('#routeFrom')
+  await p.locator('.we-routing-toggle-btn').click()
+  await find(to)
+  const start = Date.now()
+  await p.click('#routeTo')
+  const item = p.locator('.we-route-item').first()
+  await expect(item).toBeVisible({ timeout: 25000 })
+  result.route = {
+    from,
+    to,
+    ms: Date.now() - start,
+    text: (await item.innerText()).split(/\n+/),
+  }
+  await expect(p.locator('#message')).toBeEmpty()
+  await p.waitForTimeout(3000)
+  await p.screenshot({ path: shots + 'wemap-route.png' })
+  await p.setViewportSize({ width: 390, height: 844 })
+  // Đảo chiều để tính lại và căn tuyến theo màn hình mới.
+  await p.locator('.swap-btn').click()
+  await expect(p.locator('#message')).toContainText('Đang tìm đường')
+  await expect(p.locator('#message')).toBeEmpty({ timeout: 25000 })
+  await expect(item).toBeVisible()
+  await p.waitForTimeout(2500)
+  await p.screenshot({ path: shots + 'wemap-route-mobile.png' })
+}
+
 try {
   const errors = []
   const p = await browser.newPage({ viewport: { width: 1366, height: 768 } })
@@ -41,6 +77,7 @@ try {
   await p.locator('body[data-ready]').waitFor({ timeout: 25000 })
   await expect(p.locator('#baseStatus')).toContainText('WeMap OSM Bright')
   await testStyles(p)
+  await testRoute(p)
   expect(errors).toEqual([])
   console.log('ĐẠT', JSON.stringify(result))
   fs.writeFileSync(
