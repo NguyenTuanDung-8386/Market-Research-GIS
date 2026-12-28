@@ -3,3 +3,7 @@
 [2026-12-28 18:05] - [DIR-F01: thử với WeMap thật] - [done] - [Giấy Việt Trì tới Tamron Vĩnh Phúc: 29,1 km, 28 phút, máy chủ trả lời sau 1,5 đến 4 giây]
 [2026-12-28 18:05] - [DIR-F01: bỏ các phương tiện khác ô tô] - [done] - [Thử thật mới thấy máy chủ báo lỗi với xe máy, xe đạp, đi bộ. Đã sửa máy chủ giả cho giống]
 [2026-12-28 18:05] - [Tuyến khó nhìn, lớp dân số hiện chậm sau khi đổi nền] - [done] - [Đổi màu, thêm viền trắng. Thêm lại lớp đường sau khi các lớp khác đã vẽ]
+[2026-12-28 18:17] - [DIR-F02: yêu cầu và plan] - [done] - [Viết trước khi viết mã]
+[2026-12-28 18:17] - [DIR-F02: hỏi vị trí, tìm xã, nút mới, dùng làm điểm đi] - [done] - [5 unit test, e2e đạt trên Chrome và Edge với vị trí giả lập]
+[2026-12-28 18:17] - [DIR-F02: bấm lại vẫn trả vị trí cũ] - [done] - [Do cho dùng lại kết quả trong 60 giây. Đã bỏ]
+[2026-12-28 18:17] - [DIR-F02: thử trên điện thoại thật] - [blocked] - [Cần địa chỉ https, chờ nhóm có chỗ đặt web]

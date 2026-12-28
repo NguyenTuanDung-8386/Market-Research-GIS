@@ -110,3 +110,11 @@ Chỉ ghi lý do và quyết định, không chép mã. Quyết định mới th
 - Quyết định: Xóa tuyến cũ và báo lỗi. Chờ tối đa 20 giây. Câu trả lời đến muộn của lần chọn trước bị bỏ qua.
 - Lý do: Để người dùng không nhầm tuyến cũ là kết quả của hai điểm vừa chọn.
 - File liên quan: `src/map/routing.js`
+
+## Cách xử lý vị trí của người dùng
+
+- Bối cảnh: Tài liệu WeMap gợi ý cho người dùng biết mình đang ở đâu. Vị trí là dữ liệu cá nhân.
+- Quyết định: Chỉ hỏi khi người dùng bấm nút. Tọa độ nằm trong bộ nhớ của trang, không lưu lại, và chỉ gửi tới WeMap khi dùng để chỉ đường. Mỗi lần bấm đều hỏi vị trí mới. Luôn ghi sai số.
+- Quyết định: Người ở ngoài tỉnh chỉ nhận thông báo, bản đồ đứng yên. Vị trí đó vẫn dùng được làm điểm đi.
+- Lý do: Không dùng `GeolocateControl` vì nó kéo bản đồ ra khỏi tỉnh. Máy tính không có GPS có thể lệch vài km, nên phải ghi sai số để người dùng tự đánh giá.
+- File liên quan: `src/map/my-location.js`, `src/main.js`, `index.html`

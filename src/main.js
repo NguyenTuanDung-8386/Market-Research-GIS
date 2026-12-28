@@ -17,6 +17,7 @@ import {
   Search,
   Plus,
   Minus,
+  House,
   LocateFixed,
   Maximize,
   ChartNoAxesColumn,
@@ -41,6 +42,7 @@ const icons = {
   Search,
   Plus,
   Minus,
+  House,
   LocateFixed,
   Maximize,
   ChartNoAxesColumn,
@@ -80,6 +82,7 @@ import {
   drawClusterImages,
   openCluster,
 } from './map/cluster.js'
+import { accuracyText, communeAt, locate } from './map/my-location.js'
 import { addPointLayer, setPoints } from './map/points.js'
 import { ROUTE_LAYERS, createDirections } from './map/routing.js'
 import { createCategoryFilter } from './ui/category-filter.js'
@@ -770,6 +773,52 @@ const directions = createDirections(map, gl, {
   onCreate: () => map.off('mousemove', hover).on('mousemove', hover),
 })
 
+// Vị trí của người dùng. Chỉ nằm trong biến này, không lưu lại.
+let mine = null
+let mineMarker
+function forgetLocation() {
+  mine = null
+  mineMarker?.remove()
+}
+$('#locate').onclick = async () => {
+  const button = $('#locate')
+  button.disabled = true
+  say('Đang xác định vị trí… Hãy bấm cho phép nếu trình duyệt hỏi.', 0)
+  try {
+    const { xy, accuracy } = await locate()
+    forgetLocation()
+    mine = xy
+    const commune = communeAt(wards.features, xy)
+    if (!commune) {
+      say(
+        'Bạn đang ở ngoài Phú Thọ.' +
+          (useWeMap
+            ? ' Vẫn dùng được vị trí này làm điểm đi khi chỉ đường.'
+            : ''),
+        10,
+      )
+      return
+    }
+    const element = document.createElement('div')
+    element.className = 'my-location'
+    element.title = 'Vị trí của tôi'
+    mineMarker = new gl.Marker({ element }).setLngLat(xy).addTo(map)
+    map.flyTo({ center: xy, zoom: 14, duration: 700 })
+    say(
+      'Bạn đang ở ' +
+        commune.properties.fullName +
+        ', ' +
+        accuracyText(accuracy) +
+        '.',
+      10,
+    )
+  } catch (error) {
+    say(error.message, 10)
+  } finally {
+    button.disabled = false
+  }
+}
+
 function applyFilter() {
   document.body.dataset.idle = 'false'
   for (const kind of kinds) {
@@ -880,7 +929,10 @@ function point(p, zoom) {
   )
   if (!useWeMap) return
   $('#routeFrom').onclick = () => directions.setOrigin(p.xy, p.name)
-  $('#routeTo').onclick = () => directions.setDestination(p.xy, p.name)
+  $('#routeTo').onclick = () => {
+    if (mine && !directions.origin) directions.setOrigin(mine, 'Vị trí của tôi')
+    directions.setDestination(p.xy, p.name)
+  }
 }
 function reset() {
   popup?.remove()
@@ -1018,6 +1070,7 @@ $('#restore').onclick = () => {
   metric = $('#metric').value = 'pop'
   suggestPanel.reset()
   directions.close()
+  forgetLocation()
   for (const kind of kinds) filters[kind].reset()
   update()
   reset()

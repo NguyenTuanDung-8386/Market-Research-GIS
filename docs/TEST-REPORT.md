@@ -2,7 +2,7 @@
 
 Ngày thử 22/12/2026. Bản dựng Vite 8.4.5 với WeMap GL JS 0.0.4. Kiểm thử tự động bằng Node 26, Playwright, Python và Shapely. Máy Windows Intel Core i7-11850H, RAM 16 GB. Dữ liệu gồm sáu tệp GeoJSON khoảng 49 MB, lớn nhất là mạng đường khoảng 48 MB.
 
-**Kết luận.** Bản trình chiếu cục bộ chạy được với đủ sáu lớp trên Chrome và Edge. Ngày 27/12/2026, nền trực tuyến WeMap OSM Bright tải được ở cả 5/5 lượt mở bằng Chrome có cửa sổ. Lỗi HTTP 403 và CORS ghi nhận ngày 22/12/2026 chỉ xảy ra với trình duyệt chạy ẩn dùng để kiểm thử tự động, vì máy chủ WeMap từ chối trình duyệt loại này. Người dùng bình thường không gặp. Khi nền trực tuyến không phản hồi, ứng dụng chuyển sang nền cục bộ. Cần thống nhất với giảng viên về dữ liệu doanh nghiệp theo mẫu. Kiểm tra lại toàn bộ ngày 27 và 28/12/2026 sau khi thêm lọc nhóm, gom cụm công ty, gợi ý địa điểm và 154 điểm mới.
+**Kết luận.** Bản trình chiếu cục bộ chạy được với đủ sáu lớp trên Chrome và Edge. Ngày 27/12/2026, nền trực tuyến WeMap OSM Bright tải được ở cả 5/5 lượt mở bằng Chrome có cửa sổ. Lỗi HTTP 403 và CORS ghi nhận ngày 22/12/2026 chỉ xảy ra với trình duyệt chạy ẩn dùng để kiểm thử tự động, vì máy chủ WeMap từ chối trình duyệt loại này. Người dùng bình thường không gặp. Khi nền trực tuyến không phản hồi, ứng dụng chuyển sang nền cục bộ. Cần thống nhất với giảng viên về dữ liệu doanh nghiệp theo mẫu. Kiểm tra lại toàn bộ ngày 27 và 28/12/2026 sau khi thêm lọc nhóm, gom cụm công ty, gợi ý địa điểm và 154 điểm mới. Chiều 28/12/2026 kiểm tra thêm bốn phần mới: màu PoI theo nhóm, đổi kiểu nền, chỉ đường và vị trí của người dùng.
 
 ## Đối chiếu SRS
 
@@ -27,11 +27,22 @@ Ngày thử 22/12/2026. Bản dựng Vite 8.4.5 với WeMap GL JS 0.0.4. Kiểm 
 ## Hiệu năng và khả năng tái tạo
 
 - Năm lượt mở trang Chrome chạy ẩn với nền cục bộ đạt 1.545 đến 4.053 ms đến khung hình có ranh tỉnh, [xem số đo](evidence/startup.json). Không tính thời gian tải toàn bộ mạng đường. Dữ liệu do Vite preview phục vụ trên máy.
-- Năm lượt mở với nền WeMap trực tuyến bằng Chrome 159.0.8154.113 có cửa sổ: ranh tỉnh hiện sau 1.600 đến 3.341 ms, nền tải xong hoàn toàn sau 6.502 đến 7.484 ms, cả 5 lượt dưới 8 giây, [xem số đo](evidence/wemap.json). Mỗi lượt có 23 yêu cầu tới WeMap, không yêu cầu nào lỗi. Kết quả phụ thuộc mạng, một lượt đo trước đó có lần mất 8.757 ms. Cần chạy lại `npm run check:wemap` tại phòng thuyết trình.
-- Đo từ lúc bắt đầu thao tác bật tắt đến sự kiện idle của bản đồ. Yêu cầu là 19/20 lượt dưới 1 giây. Trong lượt đo lưu lại, Chrome chạy ẩn đạt 20/20, lâu nhất 980 ms. **Edge 159.0.4402.78 đạt 18/20, lâu nhất 1.597 ms, chưa đủ yêu cầu.** Các lượt đo khác trên cả hai trình duyệt dao động từ 18 đến 20/20. Trình duyệt có cửa sổ với nền WeMap: Chrome 18/20, Edge 19/20.
+- Năm lượt mở với nền WeMap trực tuyến bằng Chrome 159.0.8154.113 có cửa sổ, đo ngày 28/12/2026: ranh tỉnh hiện sau 1.442 đến 3.442 ms, nền tải xong hoàn toàn sau 5.184 đến 6.183 ms, cả 5 lượt dưới 8 giây, [xem số đo](evidence/wemap.json). Mỗi lượt có 27 yêu cầu tới WeMap, không yêu cầu nào lỗi. Kết quả phụ thuộc mạng, một lượt đo trước đó có lần mất 8.757 ms. Cần chạy lại `npm run check:wemap` tại phòng thuyết trình.
+- Đo từ lúc bắt đầu thao tác bật tắt đến sự kiện idle của bản đồ. Yêu cầu là 19/20 lượt dưới 1 giây. Lượt đo lưu lại ngày 28/12/2026 đạt trên cả hai trình duyệt chạy ẩn: Chrome 20/20, lâu nhất 949 ms, Edge 159.0.4402.78 20/20, lâu nhất 917 ms. Các lượt đo trước dao động từ 18 đến 20/20, nên máy đang bận vẫn có thể không đạt. Trình duyệt có cửa sổ với nền WeMap: Chrome 18/20, Edge 19/20.
 - Các lượt vượt 1 giây đều là lớp đường, chủ yếu ở lần bật đầu tiên, mất 1 đến 2 giây. Đo xen kẽ với bản trước khi sửa cho kết quả tương đương (cả hai đều 19 đến 20/20), nên đây là giới hạn có sẵn của lớp 168.294 đoạn. Khi thuyết trình nên bật lớp đường một lần trước.
 - Với 5.000 công ty giả, bật tắt lớp công ty đạt 20/20 lượt dưới 1 giây, lâu nhất 551 ms. [Ảnh gom cụm](evidence/chrome-cluster.png) dùng dữ liệu giả này, không phải số công ty thật.
 - Đã thử bàn phím, bố cục 1366 × 768 và 390 × 844.
-- Kiểm thử tự động: 73 test JavaScript, 46 test Python, kiểm tra trình duyệt trên Chrome và Edge đều đạt.
+- Kiểm thử tự động: 98 test JavaScript, 46 test Python, kiểm tra trình duyệt trên Chrome và Edge đều đạt.
 - Đã dựng lại hai lần từ cùng bộ đầu vào, cả sáu tệp có SHA-256 giống nhau. Kiểm tra bản HTML độc lập không chứa khóa. Bản web sử dụng khóa phía trình duyệt. Vite cảnh báo gói JS lớn do SDK bản đồ.
 - Chạy lại bằng các lệnh trong [README](../README.md) và [quy trình dữ liệu](../data/README.md). Lệnh `node scripts/samples.mjs` kiểm tra 20 mẫu trong chế độ phát triển. Chạy `npm run build` trước khi thử phiên bản đóng gói.
+
+## Bốn phần làm thêm theo tài liệu WeMap
+
+| Phần | Kết quả | Bằng chứng và giới hạn |
+|---|---|---|
+| Màu PoI theo nhóm | Đạt | [Ảnh](evidence/chrome-poi-colors.png). 15 nhóm gộp thành 6 màu, đã đo khoảng cách màu cả với người mù màu. |
+| Đổi kiểu nền | Đạt | WeMap thật: [Bright](evidence/wemap-osm-bright.png), [Liberty](evidence/wemap-osm-liberty.png), [TomTom](evidence/wemap-tomtom.png), [TomTom Dark](evidence/wemap-tomtom-night.png). [Thời gian đổi](evidence/wemap-features.json) dưới 4 giây trong các lượt thử. Kiểu mới hỏng thì quay về kiểu trước. |
+| Chỉ đường | Đạt, chỉ cho ô tô | WeMap thật: [máy tính](evidence/wemap-route.png), [điện thoại](evidence/wemap-route-mobile.png). Giấy Việt Trì tới Tamron Vĩnh Phúc 29,1 km, 28 phút, chiều về 30,7 km, 30 phút. Máy chủ từ chối xe máy, xe đạp và đi bộ nên app ẩn các nút đó. Chưa đối chiếu quãng đường với nguồn khác. |
+| Vị trí của tôi | Đạt với vị trí giả lập | [Ảnh](evidence/chrome-location.png). Đã thử trong tỉnh, ngoài tỉnh và khi bị từ chối quyền. Cả 46 công ty được xác định đúng xã. Chưa thử trên điện thoại thật. |
+
+Trên Windows, chạy test Python có chuyển hướng kết quả cần đặt `PYTHONUTF8=1`, nếu không một test dừng vì cửa sổ lệnh không in được tiếng Việt.

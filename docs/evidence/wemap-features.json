@@ -3,25 +3,25 @@
   "styles": [
     {
       "id": "osm-bright",
-      "ms": 350
+      "ms": 85
     },
     {
       "id": "osm-liberty",
-      "ms": 3511
+      "ms": 2021
     },
     {
       "id": "tomtom",
-      "ms": 1087
+      "ms": 456
     },
     {
       "id": "tomtom-night",
-      "ms": 927
+      "ms": 398
     }
   ],
   "route": {
     "from": "Giấy Việt Trì",
     "to": "Tamron Vĩnh Phúc",
-    "ms": 1455,
+    "ms": 1014,
     "text": [
       "qua Quốc lộ 2",
       "Thông tin chi tiết",

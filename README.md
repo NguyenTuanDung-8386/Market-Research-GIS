@@ -16,6 +16,14 @@ Mở `PhuTho.html` bằng Chrome hoặc Edge có WebGL 2. Tệp này do lệnh b
 4. Tìm `Honda Vietnam` để xem địa chỉ, tọa độ và liên kết OSM. Tích ô lọc địa bàn để ẩn các điểm ở ngoài xã/phường đang chọn.
 5. **Xuất CSV** tải dữ liệu địa bàn đang chọn. Nút **Toàn tỉnh** trả về toàn bộ địa bàn và giữ lớp đang bật. **Đặt lại** khôi phục cấu hình ban đầu. Khi mở CSV trong Excel, nhập cột mã xã dưới dạng văn bản để giữ số 0 đầu.
 
+### Nền bản đồ, chỉ đường và vị trí
+
+Phần này cần mạng và khóa WeMap. `PhuTho.html` không có đổi nền và chỉ đường.
+
+1. Bấm ô vuông dưới cột nút bên phải để đổi giữa bốn kiểu nền của WeMap. Các lớp, bộ lọc và xã đang chọn được giữ nguyên.
+2. Tìm `Giấy Việt Trì`, bấm **Đi từ đây**. Thu gọn khung bên trái, tìm `Tamron`, bấm **Chỉ đường tới đây**. Kết quả ngày 28/12/2026 là 29,1 km, 28 phút theo Quốc lộ 2. Máy chủ WeMap chỉ tính đường cho ô tô.
+3. Bấm **Vị trí của tôi** và cho phép định vị. App báo xã đang đứng kèm sai số. Nếu đang ở ngoài tỉnh thì chỉ hiện thông báo. Máy tính không có GPS có thể lệch vài km.
+
 ### Gợi ý địa điểm
 
 1. Mở mục **Gợi ý địa điểm** ở cuối bảng bên trái, giữ ngành Trạm xăng. Danh sách hiện 10 xã có điểm cao nhất và trọng số đang dùng (dân số 40, ít đối thủ 35, hỗ trợ 25).
@@ -45,7 +53,7 @@ npm run build
 npm run preview
 ```
 
-Sau khi build, dùng `npm run e2e` với Chrome và Edge đã cài, hoặc `npm run e2e -- chrome`. Lệnh `node scripts/timing.mjs` đo năm lượt mở trang. Các lệnh này chạy trình duyệt ẩn nên chỉ kiểm tra nền cục bộ, vì WeMap từ chối trình duyệt ẩn. Để kiểm tra nền WeMap, chạy `npm run check:wemap` trên máy có `.env.local`. Lệnh này mở cửa sổ Chrome năm lượt và báo lỗi nếu có lượt nào không dùng được nền WeMap. Xem [quy trình dữ liệu](data/README.md) để tái tạo và kiểm tra không gian.
+Sau khi build, dùng `npm run e2e` với Chrome và Edge đã cài, hoặc `npm run e2e -- chrome`. Lệnh `node scripts/timing.mjs` đo năm lượt mở trang. Các lệnh này chạy trình duyệt ẩn nên chỉ kiểm tra nền cục bộ, vì WeMap từ chối trình duyệt ẩn. Các phần cần máy chủ WeMap được thử với máy chủ giả trong `tests/fake-wemap.js`. Để kiểm tra nền WeMap, chạy `npm run check:wemap` trên máy có `.env.local`. Lệnh này mở cửa sổ Chrome năm lượt và báo lỗi nếu có lượt nào không dùng được nền WeMap. Lệnh `npm run check:features` thử bốn kiểu nền và một tuyến đường thật. Xem [quy trình dữ liệu](data/README.md) để tái tạo và kiểm tra không gian.
 
 ## Phạm vi sử dụng
 

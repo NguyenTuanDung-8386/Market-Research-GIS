@@ -9,6 +9,7 @@ const url = server.resolvedUrls.local[0]
 const args = process.argv.slice(2)
 const channels = args.filter((a) => !a.startsWith('test'))
 const wanted = args.filter((a) => a.startsWith('test'))
+const errors = []
 
 // Nhìn phần bản đồ không bị khung chỉ đường che. route là số điểm ảnh có đúng
 // màu của tuyến (#0b57d0), green là tỉ lệ được tô màu dân số.
@@ -251,6 +252,96 @@ async function testDirections(context, channel) {
   await p.close()
 }
 
+async function testLocation(shared, channel) {
+  // Tâm của Honda Vietnam trong dữ liệu, thuộc phường Phúc Yên.
+  const here = { longitude: 105.721018, latitude: 21.235681, accuracy: 35 }
+  const context = await shared.browser().newContext({
+    viewport: { width: 1366, height: 768 },
+    geolocation: here,
+    permissions: ['geolocation'],
+  })
+  context.on('weberror', (e) => errors.push(e.error().message))
+  // Đếm số lần app hỏi vị trí.
+  await context.addInitScript(() => {
+    const ask = Geolocation.prototype.getCurrentPosition
+    window.asked = 0
+    Geolocation.prototype.getCurrentPosition = function (...args) {
+      window.asked++
+      return ask.apply(this, args)
+    }
+  })
+  const p = await context.newPage()
+  p.setDefaultTimeout(15000)
+  const wemap = await fakeWemap(p, url)
+  const starts = () =>
+    wemap.calls
+      .filter((c) => c.url.pathname.endsWith('/route'))
+      .map((c) => c.url.searchParams.getAll('point')[0])
+  await p.goto(url, { waitUntil: 'domcontentloaded' })
+  await p.locator('body[data-base="osm-bright"]').waitFor()
+  const message = p.locator('#message')
+  const mark = p.locator('.my-location')
+  const goTo = async (text) => {
+    await p.fill('.search input', text)
+    await p.press('.search input', 'Enter')
+    await expect(p.locator('.popup')).toContainText(text)
+    await p.click('#routeTo')
+  }
+  expect(await p.evaluate(() => window.asked)).toBe(0)
+
+  // Trong tỉnh: đánh dấu, phóng tới, báo xã.
+  await p.click('#locate')
+  await expect(message).toHaveText(
+    'Bạn đang ở Phường Phúc Yên, sai số khoảng 35 m.',
+  )
+  await expect(mark).toHaveCount(1)
+  await p.waitForTimeout(1500)
+  const box = await mark.boundingBox()
+  const area = await p.locator('article').boundingBox()
+  expect(Math.abs(box.x + 9 - area.x - area.width / 2)).toBeLessThan(8)
+  await p.screenshot({ path: 'docs/evidence/' + channel + '-location.png' })
+  expect(starts()).toEqual([])
+
+  // Chưa chọn điểm đi thì dùng vị trí này.
+  await goTo('PHÚC YÊN PLAZA')
+  await expect.poll(starts).toEqual(['21.235681,105.721018'])
+  await expect(
+    p.locator('.we-routing-wrapper .input-wrapper input').first(),
+  ).toHaveValue('Vị trí của tôi')
+
+  // Đặt lại thì quên vị trí.
+  await p.click('#restore')
+  await expect(mark).toHaveCount(0)
+  await goTo('PHÚC YÊN PLAZA')
+  await expect(message).toContainText('Chọn điểm đi')
+  expect(starts().length).toBe(1)
+  await p.click('#restore')
+
+  // Ngoài tỉnh: chỉ báo, bản đồ đứng yên.
+  await context.setGeolocation({ longitude: 105.854, latitude: 21.028 })
+  await p.waitForTimeout(1500)
+  const label = p.locator('.label', { hasText: 'Thanh Sơn' })
+  const before = await label.boundingBox()
+  await p.click('#locate')
+  await expect(message).toContainText('ngoài Phú Thọ')
+  await p.waitForTimeout(1000)
+  expect(await label.boundingBox()).toEqual(before)
+  await expect(mark).toHaveCount(0)
+
+  // Bị từ chối quyền.
+  await context.clearPermissions()
+  await p.click('#locate')
+  await expect(message).toContainText('chưa cho phép')
+  await expect(p.locator('#locate')).toBeEnabled()
+
+  // Điện thoại: nút mới không đè lên bộ chọn kiểu nền.
+  await p.setViewportSize({ width: 390, height: 844 })
+  const tools = await p.locator('.tools').boundingBox()
+  const styles = await p.locator('.we-style-selector-trigger').boundingBox()
+  expect(styles.y).toBeGreaterThan(tools.y + tools.height)
+  await context.close()
+}
+
 try {
   for (const channel of channels.length ? channels : ['chrome', 'msedge']) {
     const browser = await chromium.launch({
@@ -258,12 +349,12 @@ try {
       args: ['--enable-unsafe-swiftshader'],
     })
     try {
-      const errors = []
+      errors.length = 0
       const context = await browser.newContext({
         viewport: { width: 1366, height: 768 },
       })
       context.on('weberror', (e) => errors.push(e.error().message))
-      for (const run of [testStyles, testDirections]) {
+      for (const run of [testStyles, testDirections, testLocation]) {
         if (wanted.length && !wanted.includes(run.name)) continue
         await run(context, channel)
         console.log('đạt', run.name)
