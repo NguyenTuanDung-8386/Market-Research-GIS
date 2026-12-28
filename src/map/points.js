@@ -4,14 +4,15 @@ const STROKE = 1.4
 const PIXEL_RATIO = 2
 const FULL = RADIUS + STROKE
 
-// i là vị trí trong mảng points gốc, để hàm bấm và rê chuột tra lại được
+// i là vị trí trong mảng points gốc, để hàm bấm và rê chuột tra lại được.
+// group để biểu thức tô màu đọc.
 export function pointCollection(points) {
   return {
     type: 'FeatureCollection',
     features: points.map((p) => ({
       type: 'Feature',
       geometry: { type: 'Point', coordinates: p.xy },
-      properties: { i: p.i, code: p.code },
+      properties: { i: p.i, code: p.code, group: p.group },
     })),
   }
 }

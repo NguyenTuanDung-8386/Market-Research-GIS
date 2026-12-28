@@ -70,6 +70,12 @@
   accent-color: #0a9686;
   cursor: inherit;
 }
+.category-dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
 .category-name {
   min-width: 0;
   overflow-wrap: anywhere;

@@ -1,0 +1,32 @@
+{
+  "version": "159.0.8154.113",
+  "styles": [
+    {
+      "id": "osm-bright",
+      "ms": 85
+    },
+    {
+      "id": "osm-liberty",
+      "ms": 2021
+    },
+    {
+      "id": "tomtom",
+      "ms": 456
+    },
+    {
+      "id": "tomtom-night",
+      "ms": 398
+    }
+  ],
+  "route": {
+    "from": "Giấy Việt Trì",
+    "to": "Tamron Vĩnh Phúc",
+    "ms": 1014,
+    "text": [
+      "qua Quốc lộ 2",
+      "Thông tin chi tiết",
+      "28 p",
+      "29,1 km"
+    ]
+  }
+}

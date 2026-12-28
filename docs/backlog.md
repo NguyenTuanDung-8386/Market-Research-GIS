@@ -33,10 +33,20 @@ Các mục đã đánh dấu áp dụng cho bộ dữ liệu mẫu đã xác min
 - [x] Gợi ý địa điểm theo ngành (module 07).
 - [x] Quy trình nhập điểm từ bảng CSV và tải điểm mới từ OSM (module 08). Thêm 144 PoI và 10 công ty.
 - [x] Đo khả năng bổ sung tên đường từ OSM (module 03). Chỉ được 5 đoạn nên không dùng.
-- [ ] Lớp đường mất 1 đến 2 giây ở lần bật đầu, nên số lượt dưới 1 giây dao động 18 đến 20/20. Yêu cầu là 19/20.
+- [ ] Tốc độ bật tắt lớp dao động 18 đến 20/20 lượt dưới 1 giây tùy lúc máy bận. Yêu cầu là 19/20. Lượt đo ngày 28/12/2026 đạt 20/20 trên Chrome và 19/20 trên Edge.
 - [ ] Xem 60 đối tượng trong `data/import/osm-review-needed.csv`, điền `da_duyet` cho đối tượng đúng.
 - [ ] Đối chiếu tay 10 công ty ngẫu nhiên và ghi kết quả vào `docs/evidence/company-samples.csv`.
 - [ ] Xin danh sách công ty và nhập qua bảng. Hiện có 46 trên 18.817. Dữ liệu chưa có ngành nên danh sách lọc ngành chưa hiện trên app.
 - [ ] Bổ sung nhà thuốc, ngân hàng, phòng khám. OSM chỉ có 5 điểm mỗi loại.
 - [ ] Thống nhất trọng số và ngưỡng của phần gợi ý trong `src/config/industries.js`.
 - [ ] Xem điều khoản lưu kết quả của WeMap trước khi dùng `scripts/geocode.py`.
+
+## Làm thêm theo tài liệu WeMap ngày 28/12/2026
+
+- [x] Tô màu PoI theo 6 họ (module 04).
+- [x] Đổi giữa bốn kiểu nền WeMap (module 01).
+- [x] Chỉ đường cho ô tô giữa hai điểm (module 09).
+- [x] Vị trí của tôi và xã đang đứng (module 09).
+- [ ] Chạy lại `npm run check:features` trên mạng của phòng thuyết trình.
+- [ ] Thử nút "Vị trí của tôi" trên điện thoại thật. Cần mở web bằng https.
+- [ ] Nếu đưa web lên mạng, hỏi WeMap cách giới hạn khóa theo tên miền, vì khóa nhìn thấy được trong trình duyệt.

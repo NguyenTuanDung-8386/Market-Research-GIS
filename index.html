@@ -70,7 +70,7 @@
           Nền cục bộ · Kiểm tra kết nối WeMap
           <button id="retry">Tải lại</button>
         </div>
-        <div id="symbols"></div>
+        <div id="message" role="status"></div>
         <div class="search panel">
           <i data-lucide="search"></i
           ><input
@@ -85,17 +85,22 @@
           ><button id="minus" title="Thu nhỏ">
             <i data-lucide="minus"></i></button
           ><button id="home" title="Toàn tỉnh">
+            <i data-lucide="house"></i></button
+          ><button id="locate" title="Vị trí của tôi">
             <i data-lucide="locate-fixed"></i></button
           ><button id="full" title="Toàn màn hình">
             <i data-lucide="maximize"></i>
           </button>
         </div>
         <div class="panel legend">
-          <div class="heading">
-            <b id="unit"></b><small id="measure"></small>
+          <div id="popLegend">
+            <div class="heading">
+              <b id="unit"></b><small id="measure"></small>
+            </div>
+            <div id="scale"></div>
+            <div id="values"></div>
           </div>
-          <div id="scale"></div>
-          <div id="values"></div>
+          <div id="symbols"></div>
         </div>
         <div class="panel rank">
           <button id="rankToggle">
@@ -175,6 +180,12 @@
         <b>Hiển thị</b> · WeMap GL JS.
         <span id="baseStatus">Đang tải bản đồ nền…</span> Phóng to để xem đường
         nhỏ, ngõ và tên đường.
+      </p>
+      <p>
+        <b>Chỉ đường và vị trí</b> · Quãng đường và thời gian do máy chủ WeMap
+        tính cho ô tô, chưa tính kẹt xe. Trình duyệt chỉ hỏi vị trí khi bạn bấm
+        nút “Vị trí của tôi”. App không lưu tọa độ của bạn và chỉ gửi tọa độ đó
+        tới máy chủ WeMap khi bạn dùng nó để chỉ đường.
       </p>
     </dialog>
     <script type="module" src="/src/main.js"></script>

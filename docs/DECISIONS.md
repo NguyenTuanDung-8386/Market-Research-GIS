@@ -82,3 +82,39 @@ Chỉ ghi lý do và quyết định, không chép mã. Quyết định mới th
 - Quyết định: Công ty chỉ biết tới cấp xã thì không đưa lên bản đồ. Mã đã dùng không bị ghi đè. Mã số thuế chỉ dùng để tìm trùng, không xuất ra web. Dãy 12 số bị từ chối vì là mã cá nhân.
 - Lý do: Đặt công ty tại tâm xã là bịa vị trí. App không cần thông tin cá nhân.
 - File liên quan: `scripts/points_lib.py`, `scripts/import_points.py`
+
+## Gộp 15 nhóm PoI thành 6 họ màu
+
+- Bối cảnh: Tài liệu WeMap gợi ý tô màu điểm theo loại. Dữ liệu có 15 nhóm, dùng 15 màu thì không ai phân biệt được.
+- Quyết định: Gộp thành Y tế, Giáo dục, Mua sắm, Ăn uống và du lịch, Trạm xăng, Dịch vụ. Y tế màu đỏ và giáo dục màu xanh dương như ví dụ của WeMap. Nhóm chưa xếp họ có màu xám. Lọc và gợi ý địa điểm vẫn theo 15 nhóm.
+- Lý do: Không dùng màu xanh lá vì trùng nền dân số. Mọi cặp màu đã được đo khoảng cách, kể cả với người mù màu. Vàng và hồng hơi nhạt nên luôn có viền, chú giải và tên nhóm đi kèm.
+- File liên quan: `src/config/poi-groups.js`
+
+## Chỉ đường chỉ dành cho ô tô
+
+- Bối cảnh: Plugin `WeRouting` có sáu phương tiện. Thử ngày 28/12/2026, máy chủ WeMap chỉ nhận ô tô. Xe máy, xe đạp và đi bộ báo lỗi, xe buýt và tàu hỏa bị tính như ô tô.
+- Quyết định: Ẩn năm nút kia và ghi rõ "Đường cho ô tô". Không dùng nguồn Valhalla có sẵn trong SDK.
+- Lý do: Nút bấm vào luôn lỗi hoặc cho kết quả sai thì không nên có. Valhalla là máy chủ thử nghiệm chạy `http`, sẽ gửi khóa của nhóm không mã hóa.
+- File liên quan: `src/ui/routing.css`, `src/map/routing.js`
+
+## Giữ ô tìm kiếm riêng, không dùng WeGeocoder
+
+- Bối cảnh: Tài liệu WeMap giới thiệu ô tìm kiếm `WeGeocoder`. Thử tìm "Đền Hùng" thì ra một khu chợ và một trạm xe buýt ở miền Nam.
+- Quyết định: Ô tìm kiếm chính chỉ tìm trong dữ liệu của nhóm. Khung chỉ đường ưu tiên dữ liệu của nhóm, sau đó mới tới kết quả WeMap nằm trong phạm vi tỉnh.
+- Lý do: Người dùng cần tìm xã, PoI và công ty trong tỉnh. Ô tìm kiếm chính cũng phải chạy được khi không có mạng.
+- File liên quan: `src/main.js`, `src/map/routing.js`
+
+## Chỉ đường lỗi thì xóa tuyến cũ
+
+- Bối cảnh: Khi máy chủ lỗi, plugin giữ nguyên tuyến của lần chọn trước.
+- Quyết định: Xóa tuyến cũ và báo lỗi. Chờ tối đa 20 giây. Câu trả lời đến muộn của lần chọn trước bị bỏ qua.
+- Lý do: Để người dùng không nhầm tuyến cũ là kết quả của hai điểm vừa chọn.
+- File liên quan: `src/map/routing.js`
+
+## Cách xử lý vị trí của người dùng
+
+- Bối cảnh: Tài liệu WeMap gợi ý cho người dùng biết mình đang ở đâu. Vị trí là dữ liệu cá nhân.
+- Quyết định: Chỉ hỏi khi người dùng bấm nút. Tọa độ nằm trong bộ nhớ của trang, không lưu lại, và chỉ gửi tới WeMap khi dùng để chỉ đường. Mỗi lần bấm đều hỏi vị trí mới. Luôn ghi sai số.
+- Quyết định: Người ở ngoài tỉnh chỉ nhận thông báo, bản đồ đứng yên. Vị trí đó vẫn dùng được làm điểm đi.
+- Lý do: Không dùng `GeolocateControl` vì nó kéo bản đồ ra khỏi tỉnh. Máy tính không có GPS có thể lệch vài km, nên phải ghi sai số để người dùng tự đánh giá.
+- File liên quan: `src/map/my-location.js`, `src/main.js`, `index.html`

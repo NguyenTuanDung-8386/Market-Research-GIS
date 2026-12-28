@@ -3,6 +3,8 @@ import 'wemap-gl-js/dist/wemap-gl.css'
 import './style.css'
 import './ui/category-filter.css'
 import './ui/suggest-panel.css'
+import './ui/base-style.css'
+import './ui/routing.css'
 import {
   createIcons,
   Menu,
@@ -15,6 +17,7 @@ import {
   Search,
   Plus,
   Minus,
+  House,
   LocateFixed,
   Maximize,
   ChartNoAxesColumn,
@@ -39,6 +42,7 @@ const icons = {
   Search,
   Plus,
   Minus,
+  House,
   LocateFixed,
   Maximize,
   ChartNoAxesColumn,
@@ -62,6 +66,7 @@ const esc = (s) =>
 const icon = (s) => '<i data-lucide="' + s + '"></i>'
 import { layers } from './map/layers.js'
 import { provinceTotal, readLayer, status, rate } from './data/load.js'
+import { familiesOf, familyOf, poiColor } from './config/poi-groups.js'
 import { province } from './config/province.js'
 import {
   companyDetails,
@@ -71,13 +76,32 @@ import {
 } from './data/company.js'
 import { countByGroup, visiblePoints } from './data/filter.js'
 import { sourceLink } from './data/source.js'
-import { addClusterLayer, openCluster } from './map/cluster.js'
+import { addStyleSelector, baseStyles, styleName } from './map/base-style.js'
+import {
+  addClusterLayer,
+  drawClusterImages,
+  openCluster,
+} from './map/cluster.js'
+import { accuracyText, communeAt, locate } from './map/my-location.js'
 import { addPointLayer, setPoints } from './map/points.js'
+import { ROUTE_LAYERS, createDirections } from './map/routing.js'
 import { createCategoryFilter } from './ui/category-filter.js'
 import { createSuggestPanel } from './ui/suggest-panel.js'
 $('#retry').onclick = () => location.reload()
 const enabled = (id) => $('#' + id).checked
 const kinds = ['poi', 'biz']
+const BIZ_COLOR = '#6650ce'
+// Dòng thông báo trên bản đồ. seconds = 0 thì giữ tới khi có thông báo khác.
+let messageTimer
+function say(text, seconds = 6) {
+  clearTimeout(messageTimer)
+  $('#message').textContent = text
+  if (text && seconds)
+    messageTimer = setTimeout(
+      () => ($('#message').textContent = ''),
+      seconds * 1000,
+    )
+}
 let selected = null,
   metric = 'pop',
   ready = false,
@@ -165,6 +189,7 @@ const filters = Object.fromEntries(
     const filter = createCategoryFilter({
       root,
       title: kind === 'poi' ? 'Nhóm tiện ích' : 'Ngành công ty',
+      colorOf: kind === 'poi' ? (group) => familyOf(group).color : null,
       onChange() {
         popup?.remove()
         applyFilter()
@@ -177,6 +202,9 @@ const filters = Object.fromEntries(
     root.hidden = counts.length < 2
     return [kind, filter]
   }),
+)
+const poiFamilies = familiesOf(
+  points.filter((p) => p.kind === 'poi').map((p) => p.group),
 )
 const scope = () => (selected && $('#only').checked ? selected.code : '')
 const shownPoints = (kind) =>
@@ -369,14 +397,21 @@ map.addControl(
       'WeMap GL JS · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a>',
   }),
 )
-function fallbackToLocal() {
-  if (ready || !useWeMap) return
+function useLocalStyle() {
   useWeMap = false
   map.setStyle(localStyle, { diff: false })
 }
+function fallbackToLocal() {
+  if (!ready && useWeMap) useLocalStyle()
+}
+// Có giá trị khi đang dùng nền WeMap, vì chỉ lúc đó mới đổi được kiểu nền.
+let baseSwitch = null
 const styleTimeout = useWeMap ? setTimeout(fallbackToLocal, 4500) : null
 map.on('error', (event) => {
-  if (!ready && !event.sourceId && !event.tile) fallbackToLocal()
+  const styleError = !event.sourceId && !event.tile
+  if (baseSwitch?.pending) {
+    if (styleError) baseSwitch.fail()
+  } else if (!ready && styleError) fallbackToLocal()
   else if (ready && useWeMap) $('#notice').hidden = false
 })
 map.touchZoomRotate.disableRotation()
@@ -408,12 +443,15 @@ function add(id, data, type, paint, options = {}) {
 const visible = (id, on) =>
   map.getLayer(id) &&
   map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none')
-const none = ['==', ['get', 'code'], '']
-map.once('style.load', () => {
-  clearTimeout(styleTimeout)
-
+const only = (area) => ['==', ['get', 'code'], area?.code || '']
+const none = only(null)
+// Đổi kiểu nền sẽ xóa mọi lớp của app, nên hàm này chạy lại sau mỗi style.load.
+function installLayers() {
+  baseSwitch?.loaded()
+  const base = baseSwitch?.current || baseStyles[0].id
+  document.body.dataset.base = useWeMap ? base : 'local'
   $('#baseStatus').textContent = useWeMap
-    ? 'Đã tải kiểu bản đồ WeMap OSM Bright.'
+    ? 'Đã tải kiểu bản đồ WeMap ' + styleName(base) + '.'
     : 'WeMap GL JS · Nền vector cục bộ.'
   if (!useWeMap) {
     if (!window.localData) $('#notice').hidden = false
@@ -455,24 +493,34 @@ map.once('style.load', () => {
     id: 'selection',
     source: 'areas',
     type: 'line',
-    filter: none,
+    filter: only(selected),
     paint: { 'line-color': '#f59b1a', 'line-width': 3.5 },
   })
   addPointLayer(map, {
     kind: 'poi',
     shape: 'circle',
-    color: '#e65b3e',
+    color: poiColor(),
     points: shownPoints('poi'),
   })
   addPointLayer(map, {
     kind: 'biz',
     shape: 'square',
-    color: '#6650ce',
+    color: BIZ_COLOR,
     points: shownPoints('biz'),
     cluster: { clusterRadius: 45, clusterMaxZoom: 14 },
   })
-  addClusterLayer(map, { kind: 'biz', color: '#6650ce' })
+  addClusterLayer(map, { kind: 'biz' })
   ready = true
+  update()
+  // Lớp đường rất nặng, thêm cùng lúc sẽ làm màu dân số và PoI hiện chậm.
+  if (roadData) map.once('idle', readdRoads)
+  directions.redraw()
+}
+map.on('style.load', installLayers)
+map.once('style.load', () => {
+  clearTimeout(styleTimeout)
+  drawClusterImages(map, { kind: 'biz', color: BIZ_COLOR })
+  if (useWeMap) addBaseSwitch()
   document.body.dataset.ready = 'true'
   map.on('idle', () => {
     document.body.dataset.idle = 'true'
@@ -485,7 +533,6 @@ map.once('style.load', () => {
     spotKey = key
     renderLabels()
   })
-  update()
   const recordDraw = () => {
     if (!map.queryRenderedFeatures({ layers: ['border'] }).length) return
     document.body.dataset.drawn = String(Math.round(performance.now()))
@@ -495,23 +542,67 @@ map.once('style.load', () => {
   loadRoads()
 })
 
+function addBaseSwitch() {
+  let returning = false
+  baseSwitch = addStyleSelector(map, gl, {
+    onStart(id) {
+      // Nền cũ đã bị gỡ, từ đây tới style.load không được gọi vào lớp nào.
+      ready = false
+      unhover()
+      document.body.dataset.idle = 'false'
+      if (!returning) say('Đang đổi nền sang ' + styleName(id) + '…', 0)
+    },
+    onLoaded() {
+      if (!returning) say('')
+      returning = false
+    },
+    onFail(id, previous) {
+      returning = true
+      say(
+        'Không tải được nền ' +
+          styleName(id) +
+          '. Đang quay về ' +
+          styleName(previous) +
+          '.',
+      )
+    },
+    onLost() {
+      baseSwitch = null
+      say('')
+      directions.close()
+      useLocalStyle()
+    },
+  })
+}
+
+// Giữ lại để thêm vào kiểu nền mới mà không tải lại tệp 48 MB.
+let roadData = null
 async function loadRoads() {
   const layer = layers.find((l) => l.key === 'roads')
-  const data = await readLayer(layer)
-  if (!data) {
+  roadData = await readLayer(layer)
+  if (!roadData) {
     state(layer)
     return
   }
-  const count = data.features.length
+  const count = roadData.features.length
   map.on('sourcedata', (e) => {
     if (e.sourceId === 'network' && e.isSourceLoaded && $('#roads').disabled) {
       state(layer, count)
       if ($('#streetView')) $('#streetView').textContent = 'Xem đường phố →'
     }
   })
+  // Đang đổi nền thì installLayers sẽ thêm khi kiểu mới tải xong.
+  if (ready) addRoads()
+}
+function readdRoads() {
+  if (!ready || map.getSource('network')) return
+  document.body.dataset.idle = 'false'
+  addRoads()
+}
+function addRoads() {
+  map.addSource('network', { type: 'geojson', data: roadData, tolerance: 0.4 })
   for (let i = 0; i < 3; i++) {
     const id = 'road' + i
-    if (!i) map.addSource('network', { type: 'geojson', data, tolerance: 0.4 })
     map.addLayer(
       {
         id,
@@ -554,23 +645,40 @@ function update() {
         : 0.88
       : 0,
   )
-  $('.legend').hidden = $('.rank').hidden = $('#metric').hidden = !pop
+  $('#popLegend').hidden = $('.rank').hidden = $('#metric').hidden = !pop
 
   for (let i = 0; i < 3; i++)
     if (map.getLayer('road' + i)) visible('road' + i, street)
   visible('selection', enabled('wards'))
   visible('hover', enabled('wards'))
-  $('#symbols').innerHTML = [
-    street
-      ? '<b style="color:#ce7416">━</b> Trục chính · Nhánh từ z9 · Ngõ từ z12'
-      : '',
-    enabled('poi') ? '<b style="color:#e65b3e">●</b> POI' : '',
-    enabled('biz')
-      ? '<b style="color:#6650ce">■</b> Doanh nghiệp / nhà máy, số là cụm gần nhau'
-      : '',
-  ]
-    .filter(Boolean)
-    .join('　')
+  const symbol = (color, sign, text, wide) =>
+    '<div' +
+    (wide ? ' class="wide"' : '') +
+    '><b style="color:' +
+    color +
+    '">' +
+    sign +
+    '</b> ' +
+    esc(text) +
+    '</div>'
+  const symbols = []
+  if (enabled('poi'))
+    for (const f of poiFamilies) symbols.push(symbol(f.color, '●', f.name))
+  if (enabled('biz'))
+    symbols.push(
+      symbol(
+        BIZ_COLOR,
+        '■',
+        'Doanh nghiệp / nhà máy, số là cụm gần nhau',
+        true,
+      ),
+    )
+  if (street)
+    symbols.push(
+      symbol('#ce7416', '━', 'Trục chính · Nhánh từ z9 · Ngõ từ z12', true),
+    )
+  $('#symbols').innerHTML = symbols.join('')
+  $('.legend').hidden = !pop && !symbols.length
   renderLabels()
 }
 const cities = ['Việt Trì', 'Hòa Bình', 'Vĩnh Phúc']
@@ -651,6 +759,77 @@ function show(xy, html) {
     .addTo(map)
 }
 
+// Tìm trong địa bàn, PoI và công ty. Trùng tên hoàn toàn thì đứng trước.
+function findPlaces(text) {
+  const q = norm(text.trim())
+  if (!q) return []
+  return [...areas, ...points]
+    .filter((p) => norm(p.fullName || p.name).includes(q) || p.code === q)
+    .sort((a, b) => Number(norm(b.name) === q) - Number(norm(a.name) === q))
+}
+const placeName = (p) =>
+  p.fullName || p.name + ' · ' + (byCode.get(p.code)?.name || p.code)
+const directions = createDirections(map, gl, {
+  // Tâm xã không phải là một địa chỉ, nên chỉ gợi ý PoI và công ty.
+  find: (text) =>
+    findPlaces(text)
+      .filter((p) => p.xy)
+      .slice(0, 6)
+      .map((p) => ({ place_name: placeName(p), center: p.xy })),
+  bbox: bounds.toArray().flat(),
+  belowLayer: 'poi',
+  say,
+  onOpen: () => popup?.remove(),
+  // Plugin tự đặt lại con trỏ khi rê chuột, nên hàm của app phải chạy sau.
+  onCreate: () => map.off('mousemove', hover).on('mousemove', hover),
+})
+
+// Vị trí của người dùng. Chỉ nằm trong biến này, không lưu lại.
+let mine = null
+let mineMarker
+function forgetLocation() {
+  mine = null
+  mineMarker?.remove()
+}
+$('#locate').onclick = async () => {
+  const button = $('#locate')
+  button.disabled = true
+  say('Đang xác định vị trí… Hãy bấm cho phép nếu trình duyệt hỏi.', 0)
+  try {
+    const { xy, accuracy } = await locate()
+    forgetLocation()
+    mine = xy
+    const commune = communeAt(wards.features, xy)
+    if (!commune) {
+      say(
+        'Bạn đang ở ngoài Phú Thọ.' +
+          (useWeMap
+            ? ' Vẫn dùng được vị trí này làm điểm đi khi chỉ đường.'
+            : ''),
+        10,
+      )
+      return
+    }
+    const element = document.createElement('div')
+    element.className = 'my-location'
+    element.title = 'Vị trí của tôi'
+    mineMarker = new gl.Marker({ element }).setLngLat(xy).addTo(map)
+    map.flyTo({ center: xy, zoom: 14, duration: 700 })
+    say(
+      'Bạn đang ở ' +
+        commune.properties.fullName +
+        ', ' +
+        accuracyText(accuracy) +
+        '.',
+      10,
+    )
+  } catch (error) {
+    say(error.message, 10)
+  } finally {
+    button.disabled = false
+  }
+}
+
 function applyFilter() {
   document.body.dataset.idle = 'false'
   for (const kind of kinds) {
@@ -665,7 +844,7 @@ function select(a) {
   selected = a
   stats(a || total)
   applyFilter()
-  map.setFilter('selection', a ? ['==', ['get', 'code'], a.code] : none)
+  map.setFilter('selection', only(a))
 }
 function choose(a, zoom = true, xy = a.center) {
   select(a)
@@ -753,8 +932,18 @@ function point(p, zoom) {
           '">' +
           esc(label) +
           '</a>'
-        : esc(label)),
+        : esc(label)) +
+      // Chỉ đường cần khóa và máy chủ WeMap.
+      (useWeMap
+        ? '<div class="route-actions"><button id="routeFrom">Đi từ đây</button><button id="routeTo">Chỉ đường tới đây</button></div>'
+        : ''),
   )
+  if (!useWeMap) return
+  $('#routeFrom').onclick = () => directions.setOrigin(p.xy, p.name)
+  $('#routeTo').onclick = () => {
+    if (mine && !directions.origin) directions.setOrigin(mine, 'Vị trí của tôi')
+    directions.setDestination(p.xy, p.name)
+  }
 }
 function reset() {
   popup?.remove()
@@ -788,7 +977,9 @@ function hit(e) {
     'biz-cluster',
     'poi',
     'biz',
-    ...['road0', 'road1', 'road2'].filter((id) => map.getLayer(id)),
+    ...[...ROUTE_LAYERS, 'road0', 'road1', 'road2'].filter((id) =>
+      map.getLayer(id),
+    ),
   ]
   if (enabled('wards') || enabled('pop')) names.push('areas')
   names.push('border')
@@ -812,6 +1003,8 @@ map.on('click', (e) => {
   if (indices.length > 1)
     return chooseFrom(e.lngLat, indices.slice(0, 100), indices.length)
   if (indices.length) return point(points[indices[0]], false)
+  // Plugin tự chọn tuyến vừa bấm.
+  if (ROUTE_LAYERS.includes(hits[0]?.layer.id)) return
   const road = hits.find((f) => f.layer.id.startsWith('road'))
   if (road)
     return show(
@@ -834,11 +1027,12 @@ function unhover() {
   hovered = ''
   if (ready) map.setFilter('hover', none)
 }
-map.on('mousemove', (e) => {
+map.on('mousemove', hover)
+function hover(e) {
   if (!ready) return
   const f = hit(e)[0]
   map.getCanvas().style.cursor = f ? 'pointer' : ''
-  if (!f) {
+  if (!f || ROUTE_LAYERS.includes(f.layer.id)) {
     unhover()
     return
   }
@@ -847,7 +1041,7 @@ map.on('mousemove', (e) => {
   const a = f.layer.id === 'areas' ? byCode.get(f.properties.code) : null
   if (hovered !== a?.code) {
     hovered = a?.code
-    map.setFilter('hover', a ? ['==', ['get', 'code'], a.code] : none)
+    map.setFilter('hover', only(a))
   }
   tip.innerHTML = a
     ? '<b>' +
@@ -869,7 +1063,7 @@ map.on('mousemove', (e) => {
       Math.min(e.point.x + 15, $('article').clientWidth - tip.offsetWidth - 5),
     ) + 'px'
   tip.style.top = Math.max(0, e.point.y - tip.offsetHeight - 10) + 'px'
-})
+}
 map.on('mouseout', unhover)
 map.on('movestart', unhover)
 $('#layers').onchange = (e) => {
@@ -886,6 +1080,8 @@ $('#restore').onclick = () => {
     $('#' + key).checked = !!on && !$('#' + key).disabled
   metric = $('#metric').value = 'pop'
   suggestPanel.reset()
+  directions.close()
+  forgetLocation()
   for (const kind of kinds) filters[kind].reset()
   update()
   reset()
@@ -928,16 +1124,12 @@ function clear() {
 }
 $('#clear').onclick = clear
 input.oninput = () => {
-  const q = norm(input.value.trim())
-  results.hidden = !q
+  results.hidden = !input.value.trim()
   results.replaceChildren()
-  const matches = [...areas, ...points]
-    .filter((p) => norm(p.fullName || p.name).includes(q) || p.code === q)
-    .sort((a, b) => Number(norm(b.name) === q) - Number(norm(a.name) === q))
+  const matches = findPlaces(input.value)
   for (const p of matches.slice(0, 30)) {
     const b = document.createElement('button')
-    b.textContent =
-      p.fullName || p.name + ' · ' + (byCode.get(p.code)?.name || p.code)
+    b.textContent = placeName(p)
     b.onclick = () => {
       if (ready) {
         p.xy ? point(p, true) : choose(p)

@@ -1,4 +1,5 @@
 // Danh sách nhóm để lọc điểm. Dùng chung cho nhóm tiện ích và ngành công ty.
+// colorOf (không bắt buộc) trả màu của nhóm để vẽ chấm màu trước tên.
 function el(tag, className, text) {
   const node = document.createElement(tag)
   if (className) node.className = className
@@ -12,7 +13,7 @@ function button(text, onclick) {
   return node
 }
 
-export function createCategoryFilter({ root, title, onChange }) {
+export function createCategoryFilter({ root, title, onChange, colorOf }) {
   const hidden = new Set()
   const rows = new Map() // tên nhóm -> { row, input, count, total }
 
@@ -68,7 +69,13 @@ export function createCategoryFilter({ root, title, onChange }) {
     input.onchange = () =>
       change(() => (input.checked ? hidden.delete(group) : hidden.add(group)))
     const count = el('span', 'category-count')
-    row.append(input, el('span', 'category-name', group), count)
+    row.append(input)
+    if (colorOf) {
+      const dot = el('span', 'category-dot')
+      dot.style.background = colorOf(group)
+      row.append(dot)
+    }
+    row.append(el('span', 'category-name', group), count)
     rows.set(group, { row, input, count, total: 0 })
   }
 

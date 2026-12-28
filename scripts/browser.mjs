@@ -3,10 +3,70 @@ import { preview } from 'vite'
 import fs from 'node:fs'
 import { pathToFileURL } from 'node:url'
 import { fakeCompanies, samePlace } from '../tests/fake-companies.js'
+import { families } from '../src/config/poi-groups.js'
+const rgb = (name) => {
+  const hex = families.find((f) => f.name === name).color
+  return (
+    'rgb(' +
+    hex
+      .match(/\w\w/g)
+      .map((x) => parseInt(x, 16))
+      .join(', ') +
+    ')'
+  )
+}
 const server = await preview({ preview: { host: '127.0.0.1', port: 4367 } })
 const url = server.resolvedUrls.local[0]
 const screenshots = 'docs/evidence/'
 fs.mkdirSync(screenshots, { recursive: true })
+
+// Khung chú giải chứa đủ ký hiệu và không đè lên các khung khác.
+async function checkLegendBox(p) {
+  const symbols = p.locator('#symbols')
+  for (const text of ['Dịch vụ', 'Doanh nghiệp', 'Trục chính'])
+    await expect(symbols).toContainText(text)
+  const box = await p.evaluate(() => {
+    const rect = (s) => document.querySelector(s).getBoundingClientRect()
+    const legend = rect('.legend')
+    const cross = (s) => {
+      const r = rect(s)
+      return (
+        r.left < legend.right &&
+        r.right > legend.left &&
+        r.top < legend.bottom &&
+        r.bottom > legend.top
+      )
+    }
+    const inside = [...document.querySelectorAll('#symbols div')].every((e) => {
+      const r = e.getBoundingClientRect()
+      return (
+        r.left >= legend.left &&
+        r.right <= legend.right &&
+        r.top >= legend.top &&
+        r.bottom <= legend.bottom &&
+        e.scrollWidth <= e.clientWidth
+      )
+    })
+    return { inside, covers: ['.search', '.tools', '.rank'].filter(cross) }
+  })
+  expect(box).toEqual({ inside: true, covers: [] })
+}
+// Bật hết để kiểm tra khung, tắt dần cho tới khi khung ẩn, rồi bật lại.
+async function checkLegend(p) {
+  const legend = p.locator('.legend')
+  await p.check('#roads')
+  await p.check('#biz')
+  await checkLegendBox(p)
+  await p.uncheck('#pop')
+  await expect(p.locator('#popLegend')).toBeHidden()
+  await expect(p.locator('#symbols')).toBeVisible()
+  for (const id of ['#roads', '#biz', '#poi']) await p.uncheck(id)
+  await expect(legend).toBeHidden()
+  for (const id of ['#pop', '#poi', '#roads', '#biz']) await p.check(id)
+  await expect(legend).toBeVisible()
+  await p.locator('body[data-idle="true"]').waitFor()
+}
+
 const html = fs.readFileSync('PhuTho.html', 'utf8')
 expect(/<meta[^>]+wemap-token/.test(html)).toBe(false)
 const key =
@@ -149,6 +209,22 @@ try {
       const poiGroups = p.locator('#groups-poi')
       await p.check('#poi')
       await poiGroups.locator('summary').click()
+      // Màu theo họ nhóm: chú giải đủ sáu họ, dòng trong danh sách cùng màu.
+      const symbols = p.locator('#symbols')
+      for (const { name } of families) await expect(symbols).toContainText(name)
+      await expect(symbols).not.toContainText('Nhóm khác')
+      const dot = (group) =>
+        poiGroups
+          .locator('.category-row', { hasText: group })
+          .locator('.category-dot')
+      await expect(dot('Bệnh viện')).toHaveCSS('background-color', rgb('Y tế'))
+      await expect(dot('Chợ')).toHaveCSS('background-color', rgb('Mua sắm'))
+      await p.locator('body[data-idle="true"]').waitFor()
+      await shot('poi-colors')
+      await checkLegend(p)
+      await shot('legend')
+      await p.uncheck('#roads')
+      await p.uncheck('#biz')
       await poiGroups.getByText('Bỏ tất cả').click()
       await expect(poiGroups).toContainText('Không có điểm phù hợp')
       await poiGroups.getByLabel(/^Trường học/).check()
@@ -199,6 +275,27 @@ try {
       await p.click('#home')
       await p.waitForTimeout(1000)
       await shot('mobile')
+      const switchLayers = (on) =>
+        p.evaluate((on) => {
+          for (const id of ['roads', 'poi', 'biz']) {
+            const input = document.getElementById(id)
+            if (input.checked !== on) input.click()
+          }
+        }, on)
+      await switchLayers(true)
+      await checkLegendBox(p)
+      await shot('mobile-legend')
+      await p.click('#rankToggle')
+      const topOfRank = await p.locator('#ranking button').first().boundingBox()
+      expect(
+        await p.evaluate(
+          ({ x, y }) =>
+            Boolean(document.elementFromPoint(x + 3, y + 3).closest('.rank')),
+          topOfRank,
+        ),
+      ).toBe(true)
+      await p.click('#rankToggle')
+      await switchLayers(false)
       await search('Nông Trang')
       await expect(p.locator('.popup')).toContainText('07894')
       await p.locator('#map button[class*="popup-close"]').click()
@@ -316,14 +413,26 @@ try {
       await many.close()
 
       await p.context().setOffline(true)
+      const toWemap = []
+      p.on('request', (r) => {
+        if (r.url().includes('wemap.asia')) toWemap.push(1)
+      })
       await p.goto(pathToFileURL('PhuTho.html').href)
       await ready()
       await expect(p.locator('#roads')).toBeEnabled({ timeout: 35000 })
       await p.waitForTimeout(2000)
+      // Không có khóa thì không có bộ chọn kiểu nền.
+      await expect(p.locator('.we-style-selector-container')).toHaveCount(0)
       await shot('offline')
       await p.check('#biz')
       await p.waitForTimeout(700)
       await shot('offline-cluster')
+      // Bản mở trực tiếp không có khóa, nên không có chỉ đường.
+      await p.fill('.search input', 'Honda Vietnam')
+      await p.press('.search input', 'Enter')
+      await expect(p.locator('.popup')).toContainText('Honda Vietnam')
+      await expect(p.locator('#routeFrom, #routeTo')).toHaveCount(0)
+      expect(toWemap).toEqual([])
       expect(errors).toEqual([])
       console.log('PASS', channel, browser.version())
     } finally {

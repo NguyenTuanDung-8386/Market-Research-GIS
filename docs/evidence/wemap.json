@@ -2,47 +2,47 @@
   "version": "159.0.8154.113",
   "runs": [
     {
-      "ms": 2092,
+      "ms": 3442,
       "base": "Đã tải kiểu bản đồ WeMap OSM Bright.",
-      "idle": 7484,
+      "idle": 6183,
       "wemap": {
-        "ok": 23,
+        "ok": 27,
         "failed": 0
       }
     },
     {
-      "ms": 1792,
+      "ms": 3148,
       "base": "Đã tải kiểu bản đồ WeMap OSM Bright.",
-      "idle": 7359,
+      "idle": 5839,
       "wemap": {
-        "ok": 23,
+        "ok": 27,
         "failed": 0
       }
     },
     {
-      "ms": 3341,
+      "ms": 1728,
       "base": "Đã tải kiểu bản đồ WeMap OSM Bright.",
-      "idle": 6696,
+      "idle": 5184,
       "wemap": {
-        "ok": 23,
+        "ok": 27,
         "failed": 0
       }
     },
     {
-      "ms": 3275,
+      "ms": 2945,
       "base": "Đã tải kiểu bản đồ WeMap OSM Bright.",
-      "idle": 6607,
+      "idle": 5742,
       "wemap": {
-        "ok": 23,
+        "ok": 27,
         "failed": 0
       }
     },
     {
-      "ms": 1600,
+      "ms": 1442,
       "base": "Đã tải kiểu bản đồ WeMap OSM Bright.",
-      "idle": 6502,
+      "idle": 5663,
       "wemap": {
-        "ok": 23,
+        "ok": 27,
         "failed": 0
       }
     }

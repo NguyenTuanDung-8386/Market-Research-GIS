@@ -13,6 +13,8 @@ Yêu cầu: [06-company-module.docx](../requirements/06-company-module.docx)
 | COM-F03 | Làm mới: bổ sung công ty và gom cụm |
 | COM-F04 | Làm mới: phân loại ngành |
 
+Hai nút chỉ đường trong hộp thông tin công ty thuộc [plan 09](09-directions-module-plan.md).
+
 Chia hai nhánh: `feature/company-cluster` cho giao diện, sau đó `feature/company-data` cho dữ liệu.
 
 ### Hiểu mục tiêu "tất cả công ty"

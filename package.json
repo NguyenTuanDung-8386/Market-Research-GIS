@@ -8,8 +8,9 @@
     "preview": "vite preview",
     "test": "node --test",
     "check:data": "node scripts/check-data.js",
-    "e2e": "node scripts/browser.mjs",
+    "e2e": "node scripts/browser.mjs && node scripts/browser-wemap.mjs",
     "check:wemap": "node scripts/timing.mjs --headed",
+    "check:features": "node scripts/wemap-features.mjs",
     "audit:gis": "python scripts/audit.py"
   },
   "dependencies": {
